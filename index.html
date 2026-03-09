@@ -1,0 +1,5027 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Math Lab — 数学を世界理解の言語として学ぶ</title>
+  <style>
+    :root {
+      --bg: #06080d;
+      --bg-2: #0d1119;
+      --surface: rgba(14, 18, 27, 0.82);
+      --surface-strong: #111722;
+      --card: #171d2a;
+      --card-2: #1c2433;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.14);
+      --text: #f6f8fc;
+      --muted: #9ba7ba;
+      --accent: #8bd3ff;
+      --accent-2: #b699ff;
+      --good: #6ce0b7;
+      --warn: #ffd279;
+      --danger: #ff8c8c;
+      --shadow: 0 30px 70px rgba(0, 0, 0, 0.32);
+      --radius: 26px;
+      --radius-sm: 18px;
+      --spacing: 18px;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 10% 10%, rgba(139, 211, 255, 0.14), transparent 28%),
+        radial-gradient(circle at 90% 0%, rgba(182, 153, 255, 0.12), transparent 28%),
+        linear-gradient(180deg, #09101a 0%, #05070b 48%, #04060a 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    }
+
+    body {
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .noise {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.02)),
+        radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.02), transparent 60%);
+      mix-blend-mode: soft-light;
+      opacity: 0.6;
+    }
+
+    .app-shell {
+      position: relative;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 22px 22px;
+      background: linear-gradient(180deg, rgba(12, 16, 23, 0.88), rgba(8, 10, 16, 0.98));
+      border-right: 1px solid var(--line);
+      backdrop-filter: blur(20px);
+      overflow: auto;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, rgba(139, 211, 255, 0.18), rgba(182, 153, 255, 0.18));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: var(--accent);
+      font-size: 26px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      letter-spacing: 0.02em;
+      line-height: 1.25;
+    }
+
+    .brand-eyebrow,
+    .eyebrow,
+    .section-eyebrow,
+    .frame-label {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 0.76rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .sidebar-copy {
+      margin: 0 0 22px;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .module-nav {
+      display: grid;
+      gap: 18px;
+    }
+
+    .module-section {
+      display: grid;
+      gap: 10px;
+    }
+
+    .module-section-title {
+      margin: 0;
+      font-size: 0.8rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #c9d3e3;
+      opacity: 0.74;
+    }
+
+    .module-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .module-button {
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: left;
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .module-button:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .module-button.active {
+      background: linear-gradient(135deg, rgba(139, 211, 255, 0.14), rgba(182, 153, 255, 0.12));
+      border-color: rgba(139, 211, 255, 0.28);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .module-button strong {
+      display: block;
+      font-size: 0.98rem;
+      line-height: 1.3;
+    }
+
+    .module-button span {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .sidebar-footer {
+      margin-top: 24px;
+      padding: 16px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+
+    .sidebar-footer p {
+      margin: 0 0 4px;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .sidebar-footer span {
+      font-size: 0.82rem;
+    }
+
+    .close-sidebar {
+      display: none;
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 8, 0.52);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 220ms ease;
+      z-index: 20;
+    }
+
+    .overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .main {
+      padding: 28px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 18px;
+      align-items: flex-start;
+    }
+
+    .menu-toggle {
+      display: none;
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+    }
+
+    .topbar-meta {
+      min-width: 0;
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar h2 {
+      margin: 0;
+      font-size: clamp(1.9rem, 2.8vw, 2.8rem);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      margin: 10px 0 0;
+      color: var(--muted);
+      max-width: 76ch;
+      font-size: 1rem;
+    }
+
+    .pill,
+    .progress-chip,
+    .tag,
+    .inline-pill {
+      border-radius: 999px;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      color: #d8e4f7;
+      white-space: nowrap;
+    }
+
+    .progress-chip {
+      align-self: flex-start;
+      color: var(--muted);
+    }
+
+    .hero-card,
+    .frame-card,
+    .lab-card,
+    .insight-card,
+    .footer-note,
+    .mini-card,
+    .canvas-shell,
+    .stat-card,
+    .structure-card,
+    .mapping-item,
+    .message-box,
+    .helper-card {
+      background: linear-gradient(180deg, rgba(19, 24, 34, 0.86), rgba(12, 16, 24, 0.92));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(16px);
+    }
+
+    .hero-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 20px;
+      padding: 26px;
+    }
+
+    .hero-card h3 {
+      margin: 0 0 8px;
+      font-size: 1.35rem;
+    }
+
+    .hero-card p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 74ch;
+    }
+
+
+    .mini-card {
+      padding: 16px;
+    }
+
+    .bridge-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .tag {
+      background: linear-gradient(135deg, rgba(139, 211, 255, 0.14), rgba(182, 153, 255, 0.12));
+      border-color: rgba(139, 211, 255, 0.24);
+    }
+
+    .frame-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .frame-card {
+      padding: 22px;
+    }
+
+    .frame-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+    }
+
+    .frame-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .lab-card,
+    .insight-card {
+      padding: 24px;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .section-head.compact {
+      margin-bottom: 14px;
+    }
+
+    .section-head h3 {
+      margin: 0;
+      font-size: 1.22rem;
+    }
+
+    .section-note {
+      margin: 0;
+      color: var(--muted);
+      max-width: 44ch;
+    }
+
+    .footer-note {
+      padding: 18px 22px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .insight-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .insight-item {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .insight-item strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .insight-item p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .lab-stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+      min-width: 160px;
+      flex: 1 1 160px;
+    }
+
+    .field.compact {
+      flex: 0 0 130px;
+    }
+
+    .field.wide {
+      flex: 2 1 300px;
+    }
+
+    label,
+    .field-label {
+      font-size: 0.84rem;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .text-input,
+    .number-input,
+    .select-input,
+    .textarea-input {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 160ms ease, background 160ms ease;
+    }
+
+    .text-input:focus,
+    .number-input:focus,
+    .select-input:focus,
+    .textarea-input:focus {
+      border-color: rgba(139, 211, 255, 0.4);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .textarea-input {
+      min-height: 108px;
+      resize: vertical;
+    }
+
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(139, 211, 255, 0.35), rgba(182, 153, 255, 0.28));
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffffff, #d6e8ff);
+      border: none;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: none;
+    }
+
+    .button-row,
+    .button-group,
+    .tab-row,
+    .sample-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .soft-button,
+    .ghost-button,
+    .primary-button,
+    .tab-button,
+    .sample-button {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text);
+      transition: transform 160ms ease, border-color 160ms ease, background 160ms ease;
+    }
+
+    .primary-button {
+      background: linear-gradient(135deg, rgba(139, 211, 255, 0.18), rgba(182, 153, 255, 0.16));
+      border-color: rgba(139, 211, 255, 0.28);
+    }
+
+    .soft-button:hover,
+    .ghost-button:hover,
+    .primary-button:hover,
+    .tab-button:hover,
+    .sample-button:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-strong);
+    }
+
+    .tab-button.active,
+    .sample-button.active {
+      background: linear-gradient(135deg, rgba(139, 211, 255, 0.16), rgba(182, 153, 255, 0.14));
+      border-color: rgba(139, 211, 255, 0.28);
+    }
+
+    .formula-strip {
+      padding: 15px 18px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      color: #dfebff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow: auto;
+    }
+
+    .place-grid,
+    .stat-grid,
+    .equal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+    }
+
+    .place-card,
+    .stat-card {
+      padding: 16px;
+    }
+
+    .place-card h4,
+    .stat-card h4,
+    .mini-card h4,
+    .structure-card h4 {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+    }
+
+    .place-card p,
+    .stat-card p,
+    .mini-card p,
+    .structure-card p {
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .big-number {
+      font-size: 1.44rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .digit-blocks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .digit-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(139, 211, 255, 0.92), rgba(182, 153, 255, 0.92));
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+    }
+
+    .number-line-card {
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .number-line {
+      position: relative;
+      height: 74px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .number-line::before {
+      content: "";
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 50%;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-50%);
+    }
+
+    .number-line-ticks {
+      position: absolute;
+      inset: 0;
+    }
+
+    .tick {
+      position: absolute;
+      top: 16px;
+      width: 1px;
+      height: 42px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .tick span {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+
+    .number-line-marker {
+      position: absolute;
+      top: 50%;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffffff, #d8edff);
+      border: 2px solid rgba(4, 9, 17, 0.68);
+      box-shadow: 0 8px 22px rgba(139, 211, 255, 0.3);
+      transform: translate(-50%, -50%);
+    }
+
+    .fraction-visual {
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      display: grid;
+      gap: 10px;
+    }
+
+    .fraction-bar {
+      display: grid;
+      gap: 8px;
+    }
+
+    .fraction-strip {
+      display: grid;
+      grid-template-columns: repeat(var(--segments), 1fr);
+      gap: 6px;
+    }
+
+    .fraction-segment {
+      min-height: 28px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .fraction-segment.filled {
+      background: linear-gradient(135deg, rgba(139, 211, 255, 0.52), rgba(182, 153, 255, 0.52));
+      border-color: rgba(139, 211, 255, 0.28);
+    }
+
+    .operation-stage {
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      display: grid;
+      gap: 18px;
+    }
+
+    .operation-meaning {
+      color: var(--muted);
+    }
+
+    .bar-visual {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bar-track {
+      flex: 1 1 220px;
+      min-height: 22px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .bar-segment {
+      min-width: 18px;
+      height: 22px;
+    }
+
+    .bar-segment.a {
+      background: rgba(139, 211, 255, 0.58);
+    }
+
+    .bar-segment.b {
+      background: rgba(182, 153, 255, 0.58);
+    }
+
+    .bar-segment.c {
+      background: rgba(108, 224, 183, 0.58);
+    }
+
+    .square-grid {
+      display: grid;
+      gap: 4px;
+      justify-content: flex-start;
+    }
+
+    .square-grid span {
+      width: 18px;
+      height: 18px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, rgba(139, 211, 255, 0.5), rgba(182, 153, 255, 0.5));
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .share-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+      gap: 10px;
+    }
+
+    .share-bucket {
+      min-height: 78px;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 6px;
+    }
+
+    .share-bucket span {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, rgba(139, 211, 255, 0.9), rgba(182, 153, 255, 0.9));
+    }
+
+    .lab-divider {
+      height: 1px;
+      background: var(--line);
+      margin: 6px 0;
+    }
+
+    .machine-wrap {
+      display: grid;
+      grid-template-columns: minmax(120px, 1fr) auto minmax(180px, 1.2fr) auto minmax(120px, 1fr);
+      gap: 16px;
+      align-items: center;
+    }
+
+    .flow-arrow {
+      color: var(--muted);
+      font-size: 1.4rem;
+      justify-self: center;
+    }
+
+    .flow-node,
+    .machine-box {
+      min-height: 110px;
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.04);
+      display: grid;
+      place-items: center;
+      text-align: center;
+    }
+
+    .flow-node strong {
+      display: block;
+      font-size: 1.5rem;
+      margin-top: 6px;
+    }
+
+    .machine-box {
+      background:
+        linear-gradient(135deg, rgba(139, 211, 255, 0.12), rgba(182, 153, 255, 0.1)),
+        rgba(255, 255, 255, 0.03);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .machine-box::after {
+      content: "";
+      position: absolute;
+      inset: auto -20% -40% auto;
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(139, 211, 255, 0.24), transparent 65%);
+      pointer-events: none;
+    }
+
+    .machine-box h4 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+    }
+
+    .step-stack,
+    .trace-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .step-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .machine-meta {
+      display: grid;
+      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .message-box {
+      padding: 14px 16px;
+      color: var(--muted);
+    }
+
+    .message-box.error {
+      border-color: rgba(255, 140, 140, 0.22);
+      background: rgba(255, 140, 140, 0.07);
+    }
+
+    .inverse-box {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    }
+
+    .inverse-box .mini-card {
+      padding: 16px;
+    }
+
+    .inverse-box code {
+      display: block;
+      margin-top: 8px;
+      color: #dcebff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .balance-stage {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 18px;
+      padding: 20px;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .balance-side {
+      min-height: 94px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .balance-equals {
+      font-size: 2rem;
+      color: var(--muted);
+    }
+
+    .equation-token,
+    .ghost-chip {
+      padding: 10px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.06);
+      font-weight: 600;
+      min-width: 58px;
+      text-align: center;
+    }
+
+    .equation-token.variable {
+      background: linear-gradient(135deg, rgba(139, 211, 255, 0.18), rgba(182, 153, 255, 0.15));
+      border-color: rgba(139, 211, 255, 0.28);
+    }
+
+    .equation-token.operator {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .equation-token.removing {
+      animation: tokenPeel 760ms cubic-bezier(.2, .8, .2, 1) forwards;
+    }
+
+    .ghost-chip {
+      background: rgba(108, 224, 183, 0.08);
+      border-color: rgba(108, 224, 183, 0.22);
+      animation: chipRise 760ms ease forwards;
+    }
+
+    .operation-banner {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(108, 224, 183, 0.2);
+      background: rgba(108, 224, 183, 0.08);
+      color: #dff9ef;
+    }
+
+    .solution-ladder {
+      display: grid;
+      gap: 10px;
+    }
+
+    .ladder-step {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow: auto;
+    }
+
+    .structure-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 14px;
+    }
+
+    .structure-card {
+      padding: 18px;
+    }
+
+    .equation-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1rem;
+      line-height: 1.9;
+      overflow: auto;
+    }
+
+    .structure-clickable {
+      padding: 2px 4px;
+      border-radius: 8px;
+      border: 1px dashed rgba(139, 211, 255, 0.24);
+      background: rgba(139, 211, 255, 0.06);
+      cursor: pointer;
+      transition: background 160ms ease, border-color 160ms ease;
+    }
+
+    .structure-clickable:hover {
+      background: rgba(139, 211, 255, 0.12);
+      border-color: rgba(139, 211, 255, 0.36);
+    }
+
+    .structure-symbol {
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(182, 153, 255, 0.26);
+      background: rgba(182, 153, 255, 0.12);
+    }
+
+    .mapping-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mapping-item {
+      padding: 14px 16px;
+    }
+
+    .mapping-item strong {
+      display: block;
+      margin-bottom: 8px;
+    }
+
+    .helper {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .ratio-meter {
+      padding: 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(139, 211, 255, 0.86), rgba(182, 153, 255, 0.86));
+    }
+
+    .stack-bars {
+      display: grid;
+      gap: 10px;
+    }
+
+    .stack-bar {
+      display: flex;
+      border-radius: 999px;
+      overflow: hidden;
+      height: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .stack-bar span {
+      display: block;
+      height: 100%;
+    }
+
+    .stack-bar .part-a {
+      background: rgba(139, 211, 255, 0.82);
+    }
+
+    .stack-bar .part-b {
+      background: rgba(182, 153, 255, 0.82);
+    }
+
+    .stack-bar .part-c {
+      background: rgba(108, 224, 183, 0.82);
+    }
+
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .canvas-shell {
+      padding: 16px;
+    }
+
+    .canvas-shell h4 {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+    }
+
+    .chart-canvas,
+    .geometry-canvas,
+    .ratio-canvas,
+    .rate-canvas,
+    .count-canvas {
+      width: 100%;
+      height: 240px;
+      display: block;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+    }
+
+    .geometry-canvas {
+      height: 400px;
+      touch-action: none;
+    }
+
+    .track-scene {
+      padding: 18px;
+      border-radius: 20px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      display: grid;
+      gap: 12px;
+    }
+
+    .track {
+      position: relative;
+      height: 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.05);
+      overflow: hidden;
+    }
+
+    .track::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 999px;
+      border: 1px dashed rgba(255, 255, 255, 0.14);
+    }
+
+    .runner {
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffffff, #d9e9ff);
+      transform: translate(-50%, -50%);
+      box-shadow: 0 10px 18px rgba(139, 211, 255, 0.3);
+    }
+
+    .world-hint {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .count-preview {
+      display: grid;
+      gap: 8px;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    }
+
+    .preview-chip {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9rem;
+    }
+
+    .inline-stat {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .inline-stat strong {
+      font-size: 1.14rem;
+    }
+
+    .world-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .world-list li {
+      color: var(--muted);
+    }
+
+    @keyframes tokenPeel {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 1;
+      }
+
+      60% {
+        transform: translateY(-22px) scale(0.94);
+        opacity: 1;
+      }
+
+      100% {
+        transform: translateY(-52px) scale(0.78);
+        opacity: 0;
+      }
+    }
+
+    @keyframes chipRise {
+      0% {
+        transform: translateY(18px);
+        opacity: 0;
+      }
+
+      100% {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(86vw, 340px);
+        transform: translateX(-102%);
+        transition: transform 220ms ease;
+        border-right: 1px solid var(--line);
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .close-sidebar,
+      .menu-toggle {
+        display: grid;
+        place-items: center;
+      }
+
+      .main {
+        padding: 18px;
+      }
+
+      .topbar {
+        grid-template-columns: auto 1fr;
+      }
+
+      .progress-chip {
+        grid-column: 2;
+        justify-self: start;
+      }
+    }
+
+    @media (max-width: 840px) {
+
+      .frame-grid,
+      .structure-layout,
+      .hero-card,
+      .machine-wrap {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-arrow {
+        transform: rotate(90deg);
+      }
+
+      .section-head {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar h2 {
+        font-size: 1.8rem;
+      }
+
+      .lab-card,
+      .insight-card,
+      .frame-card,
+      .hero-card {
+        padding: 18px;
+      }
+
+      .balance-stage {
+        grid-template-columns: 1fr;
+      }
+
+      .balance-equals {
+        justify-self: center;
+      }
+    }
+
+    /* --- AGI ARCHITECTURAL WHITE THEME OVERRIDES --- */
+    :root {
+      --bg: #ffffff;
+      --bg-2: #fafafa;
+      --surface: rgba(255, 255, 255, 0.95);
+      --surface-strong: #ffffff;
+      --card: #ffffff;
+      --card-2: #f4f4f4;
+      --line: rgba(230, 92, 0, 0.2);
+      --line-strong: rgba(230, 92, 0, 0.4);
+      --text: #1a1a1a;
+      --muted: #666666;
+      --accent: #e65c00;
+      --accent-2: #ff8c33;
+      --good: #009955;
+      --warn: #e68a00;
+      --danger: #d93636;
+      --shadow: 4px 4px 0px rgba(230, 92, 0, 0.15);
+      --radius: 0px;
+      --radius-sm: 0px;
+      color-scheme: light;
+    }
+
+    html,
+    body {
+      background: var(--bg);
+      background-image:
+        linear-gradient(90deg, var(--line) 1px, transparent 1px),
+        linear-gradient(var(--line) 1px, transparent 1px);
+      background-size: 40px 40px;
+      background-position: -1px -1px;
+      color: var(--text);
+      font-family: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+      letter-spacing: -0.01em;
+    }
+
+    .noise {
+      background-image: radial-gradient(var(--line-strong) 1px, transparent 1px);
+      background-size: 8px 8px;
+      opacity: 0.15;
+      mix-blend-mode: normal;
+    }
+
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--accent);
+      backdrop-filter: blur(10px);
+    }
+
+    .brand-mark {
+      background: transparent;
+      border: 1px solid var(--accent);
+      border-radius: 0;
+      color: var(--accent);
+      box-shadow: 2px 2px 0px rgba(230, 92, 0, 0.2);
+    }
+
+    .hero-card,
+    .frame-card,
+    .lab-card,
+    .insight-card,
+    .footer-note,
+    .mini-card,
+    .canvas-shell,
+    .stat-card,
+    .structure-card,
+    .mapping-item,
+    .message-box,
+    .helper-card {
+      background: var(--surface-strong);
+      border: 1px solid var(--accent);
+      border-radius: 0;
+      box-shadow: var(--shadow);
+      backdrop-filter: none;
+    }
+
+    .module-button {
+      background: transparent;
+      border-radius: 0;
+      border: 1px dashed transparent;
+      color: var(--text);
+    }
+
+    .module-button:hover {
+      background: rgba(230, 92, 0, 0.05);
+      border-color: var(--line-strong);
+    }
+
+    .module-button.active {
+      background: rgba(230, 92, 0, 0.1);
+      border: 1px solid var(--accent);
+      box-shadow: 2px 2px 0px rgba(230, 92, 0, 0.15);
+      color: var(--accent);
+    }
+
+    .module-button span {
+      color: var(--muted) !important;
+    }
+
+    .pill,
+    .progress-chip,
+    .tag,
+    .inline-pill {
+      border-radius: 0;
+      background: rgba(230, 92, 0, 0.05);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, "Courier New", monospace;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .tag {
+      background: rgba(230, 92, 0, 0.1);
+    }
+
+    .section-head h3,
+    .topbar h2 {
+      font-family: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      font-weight: 600;
+      letter-spacing: -0.05em;
+      color: var(--text);
+    }
+
+    .text-input,
+    .number-input,
+    .select-input,
+    .textarea-input {
+      background: transparent;
+      border-radius: 0;
+      border: 1px solid var(--line-strong);
+      color: var(--text);
+    }
+
+    .text-input:focus,
+    .number-input:focus,
+    .select-input:focus,
+    .textarea-input:focus {
+      border-color: var(--accent);
+      background: rgba(230, 92, 0, 0.02);
+    }
+
+    .soft-button,
+    .ghost-button,
+    .primary-button,
+    .tab-button,
+    .sample-button {
+      border-radius: 0;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, "Courier New", monospace;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      font-weight: bold;
+    }
+
+    .primary-button {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .tab-button.active,
+    .sample-button.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      background: var(--line-strong);
+      border-radius: 0;
+      height: 2px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      border-radius: 0;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: none;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      border-radius: 0;
+      background: var(--accent);
+      border: 2px solid var(--bg);
+      box-shadow: none;
+    }
+
+    .fraction-segment {
+      border-radius: 0;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+    }
+
+    .fraction-segment.filled {
+      background: rgba(230, 92, 0, 0.2);
+      border-color: var(--accent);
+    }
+
+    .bar-track {
+      border-radius: 0;
+      background: transparent;
+      border: 1px solid var(--accent);
+    }
+
+    .bar-segment.a {
+      background: var(--accent);
+    }
+
+    .bar-segment.b {
+      background: var(--accent-2);
+    }
+
+    .bar-segment.c {
+      background: var(--line-strong);
+    }
+
+    .formula-strip,
+    .equation-text,
+    .ladder-step {
+      background: rgba(230, 92, 0, 0.03);
+      border-radius: 0;
+      border: 1px solid var(--line-strong);
+      color: var(--accent);
+    }
+
+    .machine-box,
+    .flow-node,
+    .balance-stage,
+    .track-scene,
+    .fraction-visual,
+    .operation-stage,
+    .insight-item,
+    .sidebar-footer {
+      background: var(--bg);
+      border-radius: 0;
+      border: 1px solid var(--accent);
+    }
+
+    .machine-box::after {
+      display: none;
+    }
+
+    .chart-canvas,
+    .geometry-canvas,
+    .ratio-canvas,
+    .rate-canvas,
+    .count-canvas {
+      background: var(--bg);
+      border-radius: 0;
+      border: 1px solid var(--accent);
+    }
+
+    .square-grid span {
+      border-radius: 0;
+      background: rgba(230, 92, 0, 0.2);
+      border: 1px solid var(--accent);
+    }
+
+    .digit-dot {
+      border-radius: 0;
+      background: var(--accent);
+      box-shadow: none;
+    }
+
+    .number-line {
+      border-radius: 0;
+      background: transparent;
+      border: 1px solid var(--accent);
+    }
+
+    .number-line::before {
+      background: var(--accent);
+    }
+
+    .tick {
+      background: var(--accent);
+    }
+
+    .tick span {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, "Courier New", monospace;
+    }
+
+    .number-line-marker {
+      border-radius: 0;
+      background: var(--bg);
+      border: 2px solid var(--accent);
+      box-shadow: none;
+    }
+
+    .track {
+      border-radius: 0;
+      background: transparent;
+      border: 1px solid var(--line-strong);
+    }
+
+    .track::before {
+      border-radius: 0;
+      border: 1px dashed var(--accent);
+    }
+
+    .runner {
+      border-radius: 0;
+      background: var(--accent);
+      box-shadow: none;
+    }
+
+    .equation-token,
+    .ghost-chip {
+      border-radius: 0;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--text);
+    }
+
+    .equation-token.variable {
+      background: rgba(230, 92, 0, 0.1);
+      color: var(--accent);
+    }
+
+    .ghost-chip {
+      background: rgba(230, 92, 0, 0.05);
+      border-style: dashed;
+    }
+
+    .bridge-tags .tag {
+      background: transparent;
+      border: 1px dashed var(--accent);
+    }
+
+    .brand-eyebrow,
+    .eyebrow,
+    .section-eyebrow,
+    .frame-label,
+    .module-section-title {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, "Courier New", monospace;
+      font-weight: bold;
+    }
+
+    .lead {
+      color: var(--muted);
+    }
+
+    .big-number {
+      font-family: ui-monospace, SFMono-Regular, "Courier New", monospace;
+      color: var(--accent);
+    }
+
+    .module-section-title {
+      color: var(--accent);
+      opacity: 1;
+    }
+
+    .share-bucket {
+      border-radius: 0;
+      border: 1px solid var(--accent);
+      background: var(--bg);
+    }
+
+    .share-bucket span {
+      border-radius: 0;
+      background: var(--accent);
+    }
+
+    /* Hard reset text colors */
+    * {
+      color: var(--text);
+    }
+
+    .eyebrow,
+    .section-eyebrow,
+    .frame-label,
+    .brand-eyebrow,
+    .module-section-title,
+    .pill,
+    .progress-chip,
+    .tag,
+    .inline-pill,
+    .big-number,
+    .soft-button,
+    .ghost-button,
+    .primary-button,
+    .tab-button,
+    .sample-button,
+    .brand-mark,
+    .tick span,
+    .equation-token.variable,
+    .formula-strip,
+    .equation-text,
+    .ladder-step,
+    .inverse-box code,
+    .operation-banner {
+      color: var(--accent) !important;
+    }
+
+    .primary-button,
+    .tab-button.active,
+    .sample-button.active {
+      color: #fff !important;
+    }
+
+    .lead,
+    .section-note,
+    .frame-card p,
+    .sidebar-copy,
+    .sidebar-footer p,
+    .sidebar-footer span,
+    .helper,
+    .world-hint,
+    .message-box,
+    .operation-meaning,
+    .module-button span,
+    .insight-item p,
+    .place-card p,
+    .stat-card p,
+    .mini-card p,
+    .structure-card p {
+      color: var(--muted) !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="noise"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <button class="close-sidebar" id="closeSidebar" aria-label="Close menu">×</button>
+      <div class="brand">
+        <div class="brand-mark">∿</div>
+        <div>
+          <p class="brand-eyebrow">World Math Lab</p>
+          <h1>数学を世界理解の言語へ</h1>
+        </div>
+      </div>
+      <p class="sidebar-copy">
+        Concept → Example → Abstract → World の順に、算数を「世界を読む言葉」として深くつかむためのインタラクティブ教材。
+      </p>
+      <nav id="moduleNav" class="module-nav"></nav>
+      <div class="sidebar-footer">
+        <p>理解 → 操作 → 気づき</p>
+        <span>Single Page / Vanilla JS / Canvas</span>
+      </div>
+    </aside>
+
+    <div class="overlay" id="overlay"></div>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Open menu">☰</button>
+        <div class="topbar-meta">
+          <p class="eyebrow">Mathematics as a language for reality</p>
+          <div class="topbar-row">
+            <h2 id="currentTitle">整数の構造（位取り）</h2>
+            <span class="pill" id="currentGroup">数と計算</span>
+          </div>
+          <p class="lead" id="currentLead"></p>
+        </div>
+        <div class="progress-chip" id="moduleCounter">1 / 19</div>
+      </header>
+
+      <section class="hero-card">
+        <div class="hero-copy">
+          <p class="section-eyebrow">World Bridge</p>
+          <h3 id="bridgeTitle"></h3>
+          <p id="bridgeText"></p>
+        </div>
+        <div class="bridge-tags" id="bridgeTags"></div>
+      </section>
+
+      <section class="frame-grid">
+        <article class="frame-card">
+          <p class="frame-label">Concept</p>
+          <h3>概念</h3>
+          <p id="frameConcept"></p>
+        </article>
+        <article class="frame-card">
+          <p class="frame-label">Example</p>
+          <h3>具体例</h3>
+          <p id="frameExample"></p>
+        </article>
+        <article class="frame-card">
+          <p class="frame-label">Abstract</p>
+          <h3>抽象</h3>
+          <p id="frameAbstract"></p>
+        </article>
+        <article class="frame-card">
+          <p class="frame-label">World</p>
+          <h3>世界</h3>
+          <p id="frameWorld"></p>
+        </article>
+      </section>
+
+      <section class="lab-card">
+        <div class="section-head">
+          <div>
+            <p class="section-eyebrow">Interactive Lab</p>
+            <h3>理解した構造を、手で動かして確かめる</h3>
+          </div>
+          <p class="section-note">
+            計算練習を先に置かず、見える構造を操作しながら意味を作る設計です。
+          </p>
+        </div>
+        <div id="labArea"></div>
+      </section>
+
+      <section class="insight-card">
+        <div class="section-head compact">
+          <div>
+            <p class="section-eyebrow">Notice</p>
+            <h3>今の操作から見えること</h3>
+          </div>
+        </div>
+        <div id="insightList" class="insight-list"></div>
+      </section>
+
+      <footer class="footer-note">
+        この教材の中心テーマは「数学を世界理解の言語として学ぶ」こと。AI・経済・物理の見え方まで橋をかける設計です。
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    const MODULES = [
+      {
+        id: "place-value",
+        group: "数と計算",
+        title: "整数の構造（位取り）",
+        lead: "位取りは、巨大な量を少数の記号で圧縮する文法。",
+        bridgeTitle: "桁は、世界のスケールを瞬時に読むための座標",
+        bridgeText: "人口、予算、パラメータ数、距離。桁の感覚があると、数が“どれくらい大きい世界か”を直感で読めるようになる。",
+        tags: ["AI", "経済", "物理"],
+        concept: "10個集まると1つ上の位になる。数字は同じでも、置かれた場所で 1 / 10 / 100 / 1000 と意味が変わる。",
+        example: "3,482 = 3×1000 + 4×100 + 8×10 + 2。ひとつの数は、位ごとの束に分解できる。",
+        abstract: "位取りは「同じ1を、文脈で10倍・100倍にする約束」。巨大な量を短く書くための圧縮規則。",
+        world: "AIモデルのパラメータ数、国家予算、天体までの距離は、桁を読むだけでスケール感がつかめる。",
+        lab: "placeValue"
+      },
+      {
+        id: "decimal",
+        group: "数と計算",
+        title: "小数",
+        lead: "小数は、1より小さい量を位取りの文法のまま扱う方法。",
+        bridgeTitle: "世界は“細かい差”で動く",
+        bridgeText: "温度0.1℃、金利0.25%、レイテンシ0.03秒。小数がわかると、見落としやすいが重要な差を読める。",
+        tags: ["測定", "金融", "工学"],
+        concept: "整数の右側にも位が続き、1/10、1/100、1/1000 ... と細かくなる。",
+        example: "2.37 = 2 + 3/10 + 7/100。小数点は“1より小さい位”への入口。",
+        abstract: "小数は、量を連続的に見るための表現。整数が粗いメモリなら、小数は拡大レンズ。",
+        world: "センサー値、株価、確率、処理時間など、現実の計測はほとんど小数で記述される。",
+        lab: "decimal"
+      },
+      {
+        id: "fraction",
+        group: "数と計算",
+        title: "分数",
+        lead: "分数は『部分』であると同時に『関係』でもある。",
+        bridgeTitle: "分数は、全体と部分の関係を表す",
+        bridgeText: "濃度、確率、所有割合、モデル混合比。分数は“何かのうちの何か”を読むための言葉。",
+        tags: ["確率", "料理", "AI"],
+        concept: "分母は『何等分したか』、分子は『そのうちいくつか』。さらに、割り算そのものも表せる。",
+        example: "3/4 は 4等分したうちの3つ。0.75 や 75% と同じ量でも、見方が違う。",
+        abstract: "分数は量の“関係表現”。部分、比、割合、割り算の結果がひとつにまとまる。",
+        world: "データの欠損率、勝率、混合割合、持ち株比率など、現実は分数で満ちている。",
+        lab: "fraction"
+      },
+      {
+        id: "operations",
+        group: "数と計算",
+        title: "四則演算",
+        lead: "四則演算は、量を結合し、差を取り、拡大し、配分する操作。",
+        bridgeTitle: "複雑な現象も、四則演算に分解すると見える",
+        bridgeText: "家計、エネルギー収支、在庫、AIの重み付き和。世界の多くのモデルは結局、足す・引く・掛ける・割るに落ちる。",
+        tags: ["経済", "物理", "AI"],
+        concept: "足し算は結合、引き算は差、掛け算は同じ構造の拡大、割り算は等しく分けること。",
+        example: "4×3 は『3が4つ』だけでなく、『4行3列の配列』としても見える。",
+        abstract: "四則演算は“量の変形”。式は、世界の変化を圧縮した操作列。",
+        world: "利益計算、速度計算、平均、面積、機械学習の線形結合まで、四則演算が基礎にある。",
+        lab: "operations"
+      },
+      {
+        id: "inverse",
+        group: "数と計算",
+        title: "逆算（inverse operation）",
+        lead: "逆算は、結果から原因へ戻る思考。",
+        bridgeTitle: "『どう作られたか』を逆向きにたどる",
+        bridgeText: "バグ調査、診断、物理の逆問題、AIの誤差逆伝播。逆算は『結果から過程を読む』ための基本姿勢。",
+        tags: ["逆問題", "デバッグ", "AI"],
+        concept: "ある操作を打ち消すには、その逆の操作を使う。+8 の逆は -8、×3 の逆は ÷3。",
+        example: "x + 8 = 13 なら、両辺から 8 を外すと x = 5。",
+        abstract: "方程式は『プロセスのカプセル化』。逆算は、そのカプセルを外から順にほどく操作。",
+        world: "AIの学習は誤差を逆向きに流して原因をたどるし、経済でも結果から要因分析をする。",
+        lab: "inverse"
+      },
+      {
+        id: "percentage",
+        group: "比と割合",
+        title: "割合",
+        lead: "割合は、絶対量ではなく『どれくらいの比率か』を見るレンズ。",
+        bridgeTitle: "量の大きさより、相対的な変化に注目する",
+        bridgeText: "成長率、金利、精度、歩留まり。割合が見えると、“大きい/小さい”ではなく“何割か”で世界を比較できる。",
+        tags: ["成長率", "精度", "金融"],
+        concept: "割合 = 比べる量 ÷ もとにする量。百分率はその割合を100あたりで表したもの。",
+        example: "200人中50人は 50 ÷ 200 = 0.25 = 25%。",
+        abstract: "割合は“スケールをそろえる”道具。人数や金額が違っても比較できるようにする。",
+        world: "利益率、故障率、正答率、CTR、失業率など、現代の意思決定は割合で動く。",
+        lab: "ratio"
+      },
+      {
+        id: "ratio",
+        group: "比と割合",
+        title: "比",
+        lead: "比は、複数の量の釣り合いを保存する言語。",
+        bridgeTitle: "比は、形や配合の“バランス”を守る",
+        bridgeText: "レシピ、画面比率、縮尺、ギア比。絶対量が変わっても比が同じなら構造は同じまま。",
+        tags: ["レシピ", "デザイン", "地図"],
+        concept: "比 2:3 は『2と3のバランス』。2L:3L でも 20mL:30mL でも同じ構造。",
+        example: "赤:青 = 2:3 の絵の具を2倍すると 4:6 だが、比は変わらない。",
+        abstract: "比は量そのものではなく関係を保存する。世界の“形”を守る記法。",
+        world: "UIのアスペクト比、地図の縮尺、料理の配合、信号と雑音の比などが典型例。",
+        lab: "ratio"
+      },
+      {
+        id: "direct-proportion",
+        group: "比と割合",
+        title: "比例",
+        lead: "比例は、片方が何倍かになるともう片方も同じ倍率で動く構造。",
+        bridgeTitle: "比例は『一定の単価・一定の速さ』の世界を表す",
+        bridgeText: "料金と使用量、距離と時間、トークン数とAPIコスト。比例が見えると、単位あたりの一定性が見える。",
+        tags: ["単価", "速さ", "APIコスト"],
+        concept: "y = kx。k が『1あたりどれだけか』を表す比例定数。",
+        example: "りんご1個120円なら、3個で360円。個数が2倍なら値段も2倍。",
+        abstract: "比例は『倍率の保存』。線形な世界の最も基本的なモデル。",
+        world: "電気料金、走行距離、データ利用量、処理件数など、一定率の世界は比例で読める。",
+        lab: "ratio"
+      },
+      {
+        id: "inverse-proportion",
+        group: "比と割合",
+        title: "反比例",
+        lead: "反比例は、積が一定のまま役割分担が入れ替わる構造。",
+        bridgeTitle: "『全体量は同じ』で、割り振りだけが変わる世界",
+        bridgeText: "人数と作業時間、帯域とダウンロード時間、一定距離での速さと時間。何かが増えると別の何かが減る。",
+        tags: ["トレードオフ", "時間", "帯域"],
+        concept: "y = k / x。x が増えるほど y は小さくなるが、x×y は一定。",
+        example: "同じ仕事量なら、2人で6時間・3人で4時間のように人数が増えると時間は減る。",
+        abstract: "反比例は『資源配分』の式。総量一定の世界のバランスを表す。",
+        world: "並列処理、ネット帯域、圧力と体積の簡約モデルなど、逆向きの関係を読むのに使う。",
+        lab: "ratio"
+      },
+      {
+        id: "speed",
+        group: "変化",
+        title: "速さ",
+        lead: "速さは、距離の大きさではなく『時間あたりの進み方』。",
+        bridgeTitle: "速さは『どれだけ動いたか』より『どんなペースか』を見る",
+        bridgeText: "交通だけでなく、通信速度、処理速度、生産速度も同じ考え方。速さは“流れ”の一種。",
+        tags: ["移動", "通信", "生産"],
+        concept: "速さ = 道のり ÷ 時間。速さが同じなら、時間が2倍で道のりも2倍。",
+        example: "120km を 2時間で進むと 60km/h。",
+        abstract: "速さは『空間の変化率』。変化量を時間で割ることで、ペースが見える。",
+        world: "ネット回線のMbps、CPUの処理速度、物流の配送速度も、速さの仲間。",
+        lab: "change"
+      },
+      {
+        id: "rate",
+        group: "変化",
+        title: "rate = change / time",
+        lead: "rate = change / time は、変化を『流れ』として見る式。",
+        bridgeTitle: "変化率は、現象を“流量”として読むレンズ",
+        bridgeText: "気温上昇/分、売上成長/年、トークン生成/秒。現実は『いまどれだけ変わっているか』で読むと見え方が変わる。",
+        tags: ["成長", "温度", "スループット"],
+        concept: "変化量を時間で割ると、1単位時間あたりの変化がわかる。",
+        example: "30分で 12℃ 上がるなら、0.4℃/分。",
+        abstract: "rate は『傾き』や『流量』の感覚につながる。後の関数・微分の入口。",
+        world: "GDP成長率、フォロワー増加率、生成AIのtokens/secなど、社会も技術も rate で語られる。",
+        lab: "change"
+      },
+      {
+        id: "triangle",
+        group: "図形",
+        title: "三角形",
+        lead: "三角形は、最小の安定構造。",
+        bridgeTitle: "最小の多角形が、世界の骨組みになる",
+        bridgeText: "橋のトラス、3Dグラフィックス、測量。三角形は『形を崩しにくい最小構造』として広く使われる。",
+        tags: ["建築", "3D", "測量"],
+        concept: "3点を結ぶと、最小の多角形ができる。辺や高さの関係で面積が決まる。",
+        example: "底辺が同じで高さが同じなら、斜めの形が変わっても面積は同じ。",
+        abstract: "三角形は『位置関係を固定する最小単位』。図形・ベクトル・座標の出発点になる。",
+        world: "CGのメッシュ、建築の補強、GPSの測位など、現実の構造と計算を支える。",
+        lab: "geometry"
+      },
+      {
+        id: "quadrilateral",
+        group: "図形",
+        title: "四角形",
+        lead: "四角形は、空間を区切って測るための基本形。",
+        bridgeTitle: "四角形は、世界を区画に分けて扱うための器",
+        bridgeText: "画面、地図、建築、表、写真。四角形は『配置しやすく測りやすい』ため、人工物の標準になる。",
+        tags: ["UI", "地図", "建築"],
+        concept: "四角形は4本の辺で囲まれた形。長方形・平行四辺形・台形など、多くの形がある。",
+        example: "長方形の面積は縦×横。四角形は三角形に分けると考えやすい。",
+        abstract: "四角形は『面を区切る最小の実用単位』。座標・面積・レイアウトに直結する。",
+        world: "ディスプレイ、表計算、土地の区画、都市ブロックの設計に現れる。",
+        lab: "geometry"
+      },
+      {
+        id: "circle",
+        group: "図形",
+        title: "円",
+        lead: "円は、中心から等距離な点の集まり。",
+        bridgeTitle: "対称性が高い形は、回転と波の世界を読む",
+        bridgeText: "車輪、レーダー、波、到達範囲。円がわかると、回転と対称性の見え方が変わる。",
+        tags: ["回転", "波", "通信範囲"],
+        concept: "半径が一定なら円になる。半径が2倍なら面積は4倍になる。",
+        example: "半径3の円の面積は 3×3×π。半径1つの変化が全体を大きく変える。",
+        abstract: "円は“方向に依存しない形”。均一性と回転の数学的モデル。",
+        world: "車輪、レーダーの到達範囲、光や音の広がり、通信セルの近似に使われる。",
+        lab: "geometry"
+      },
+      {
+        id: "area",
+        group: "図形",
+        title: "面積",
+        lead: "面積は、平面をどれだけ覆うかの量。",
+        bridgeTitle: "面積は『どれだけの平面を使っているか』を測る",
+        bridgeText: "土地、ディスプレイ、ソーラーパネル、設計図。面積がわかると、表面をどう使うかを判断できる。",
+        tags: ["土地", "設計", "表示領域"],
+        concept: "面積は、1×1の正方形が何個分あるかで考えられる。",
+        example: "三角形の面積は、同じ底辺・高さの長方形の半分として理解できる。",
+        abstract: "面積は『連続した広がりの量』。後の積分や密度の感覚につながる。",
+        world: "床面積、広告面、画面占有率、太陽光パネルの発電量の見積もりに使われる。",
+        lab: "geometry"
+      },
+      {
+        id: "solid",
+        group: "図形",
+        title: "立体",
+        lead: "立体は、3次元で占める量と、それを包む面の両方を見る。",
+        bridgeTitle: "体積と表面積は、物を運び、保存し、設計する基準になる",
+        bridgeText: "梱包、物流、冷却、建築、電池。立体を理解すると『中身の量』と『表面のコスト』の両方が見える。",
+        tags: ["物流", "冷却", "建築"],
+        concept: "立体には体積と表面積がある。中の量と、外側を覆う量は別の概念。",
+        example: "同じ体積でも、細長い箱と立方体では表面積が違う。",
+        abstract: "立体は『3次元での配置』。空間の使い方と境界のコストを分けて考える。",
+        world: "配送箱、データセンターの冷却、建築材料、容器設計に直結する。",
+        lab: "geometry"
+      },
+      {
+        id: "average",
+        group: "データ",
+        title: "平均",
+        lead: "平均は、ばらついたデータを1つの代表値で要約する操作。",
+        bridgeTitle: "平均は便利だが、世界をならし過ぎることもある",
+        bridgeText: "平均気温、平均所得、平均応答時間。平均は強力だが、ばらつきや外れ値を隠すこともある。",
+        tags: ["統計", "指標", "AI評価"],
+        concept: "平均 = 合計 ÷ 個数。全体の重心のような値。",
+        example: "10, 20, 30 の平均は 20。全体を均等にならした値として見られる。",
+        abstract: "平均は『データの中心を1点に圧縮する操作』。ただし分布情報は落ちる。",
+        world: "平均レイテンシや平均点だけでは見えない偏りがあるので、グラフと合わせて読む必要がある。",
+        lab: "data"
+      },
+      {
+        id: "graph",
+        group: "データ",
+        title: "グラフ",
+        lead: "グラフは、数の関係を目で読むための圧縮表現。",
+        bridgeTitle: "グラフは、数字を“形”に変えて比較する",
+        bridgeText: "経済統計、学習曲線、センサー時系列。グラフは“傾き・偏り・割合”を瞬時に見せる。",
+        tags: ["可視化", "統計", "学習曲線"],
+        concept: "棒グラフは量の比較、円グラフは全体に対する割合を見るのに向く。",
+        example: "同じ数列でも、表だけよりグラフのほうが増減や偏りをつかみやすい。",
+        abstract: "グラフは『数を視覚へ写像する変換』。表現のしかたで解釈が変わる。",
+        world: "景気、株価、AIのloss curve、実験結果など、可視化なしでは判断しづらい。",
+        lab: "data"
+      },
+      {
+        id: "counting",
+        group: "データ",
+        title: "場合の数",
+        lead: "場合の数は、『起こりうる世界の数』を数える技術。",
+        bridgeTitle: "選択肢の掛け算で、可能な世界を数える",
+        bridgeText: "パスワード強度、商品バリエーション、実験設計。場合の数は『何通りあり得るか』を読む数学。",
+        tags: ["組合せ", "セキュリティ", "商品設計"],
+        concept: "順番に独立した選択があるとき、全体の数は掛け算で求められることが多い。",
+        example: "シャツ3通り、パンツ4通り、靴2通りなら 3×4×2 = 24通り。",
+        abstract: "場合の数は『可能性空間のサイズ』。確率や探索コストの基礎になる。",
+        world: "パスワード総当たりの難しさ、ABテスト設計、商品の組み合わせ設計につながる。",
+        lab: "data"
+      }
+    ];
+
+    const state = {
+      activeModuleId: MODULES[0].id,
+      insights: [],
+      inverse: { tab: "machine" },
+      ratio: {
+        mode: "percentage",
+        whole: 240,
+        percent: 25,
+        ratioA: 2,
+        ratioB: 3,
+        k: 1.6,
+        x: 8,
+        invK: 36,
+        invX: 6,
+        price: 1800,
+        quantity: 24,
+        cost: 1100
+      },
+      change: {
+        mode: "speed",
+        distance: 120,
+        time: 2.4,
+        amount: 18,
+        duration: 6,
+        scenario: "temperature"
+      },
+      geometry: {
+        mode: "triangle",
+        dragging: null,
+        triangle: {
+          A: { x: 1.2, y: 1.3 },
+          B: { x: 8.4, y: 1.5 },
+          C: { x: 3.4, y: 5.1 }
+        },
+        quad: {
+          A: { x: 1.4, y: 1.4 },
+          B: { x: 7.8, y: 1.2 },
+          C: { x: 8.5, y: 4.8 },
+          D: { x: 2.1, y: 5.2 }
+        },
+        circle: {
+          cx: 5,
+          cy: 3,
+          r: 2.2
+        },
+        area: {
+          base: 6.8,
+          height: 3.8
+        },
+        solid: {
+          w: 4,
+          h: 3,
+          d: 2
+        },
+        canvas: null
+      },
+      data: {
+        mode: "average",
+        valuesText: "12, 18, 9, 27, 24",
+        cases: {
+          shirts: 3,
+          pants: 4,
+          shoes: 2
+        }
+      }
+    };
+
+    const DOM = {};
+    const COLORS = {
+      text: "#1a1a1a",
+      muted: "#666666",
+      accent: "#e65c00",
+      accent2: "#ff8c33",
+      good: "#009955",
+      warn: "#e68a00",
+      danger: "#d93636",
+      grid: "rgba(230,92,0,0.15)",
+      line: "rgba(230,92,0,0.4)",
+      fill: "rgba(230,92,0,0.1)"
+    };
+
+    function $(selector, root = document) {
+      return root.querySelector(selector);
+    }
+
+    function $all(selector, root = document) {
+      return Array.from(root.querySelectorAll(selector));
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function fmt(value, digits = 2) {
+      if (!Number.isFinite(value)) return "—";
+      const rounded = Math.abs(value) < 1e-9 ? 0 : value;
+      const options = Math.abs(rounded - Math.round(rounded)) < 1e-9
+        ? { maximumFractionDigits: 0 }
+        : { maximumFractionDigits: digits };
+      return rounded.toLocaleString("ja-JP", options);
+    }
+
+    function fmtRaw(value) {
+      if (!Number.isFinite(value)) return "NaN";
+      return String(Math.abs(value) < 1e-9 ? 0 : Number(value.toFixed(10))).replace(/\.0+$/, "");
+    }
+
+    function gcd(a, b) {
+      a = Math.abs(Math.round(a));
+      b = Math.abs(Math.round(b));
+      while (b) [a, b] = [b, a % b];
+      return a || 1;
+    }
+
+    function setInsights(items) {
+      state.insights = items.map((text, index) => ({
+        title: index === 0 ? "観察" : index === 1 ? "抽象化" : index === 2 ? "世界への橋" : "メモ",
+        text
+      }));
+      DOM.insightList.innerHTML = state.insights.map(item => `
+    <article class="insight-item">
+      <strong>${item.title}</strong>
+      <p>${item.text}</p>
+    </article>
+  `).join("");
+    }
+
+    function moduleIndexById(id) {
+      return MODULES.findIndex(m => m.id === id);
+    }
+
+    function getActiveModule() {
+      return MODULES.find(m => m.id === state.activeModuleId);
+    }
+
+    function init() {
+      DOM.sidebar = $("#sidebar");
+      DOM.overlay = $("#overlay");
+      DOM.moduleNav = $("#moduleNav");
+      DOM.currentTitle = $("#currentTitle");
+      DOM.currentGroup = $("#currentGroup");
+      DOM.currentLead = $("#currentLead");
+      DOM.moduleCounter = $("#moduleCounter");
+      DOM.bridgeTitle = $("#bridgeTitle");
+      DOM.bridgeText = $("#bridgeText");
+      DOM.bridgeTags = $("#bridgeTags");
+      DOM.frameConcept = $("#frameConcept");
+      DOM.frameExample = $("#frameExample");
+      DOM.frameAbstract = $("#frameAbstract");
+      DOM.frameWorld = $("#frameWorld");
+      DOM.labArea = $("#labArea");
+      DOM.insightList = $("#insightList");
+
+      $("#menuToggle").addEventListener("click", openSidebar);
+      $("#closeSidebar").addEventListener("click", closeSidebar);
+      DOM.overlay.addEventListener("click", closeSidebar);
+
+      renderModuleNav();
+      renderActiveModule();
+      window.addEventListener("resize", () => {
+        if (state.geometry.canvas) drawGeometry();
+        drawActiveSmallCanvases();
+      });
+    }
+
+    function openSidebar() {
+      DOM.sidebar.classList.add("open");
+      DOM.overlay.classList.add("open");
+    }
+
+    function closeSidebar() {
+      DOM.sidebar.classList.remove("open");
+      DOM.overlay.classList.remove("open");
+    }
+
+    function renderModuleNav() {
+      const groups = {};
+      for (const module of MODULES) {
+        groups[module.group] ??= [];
+        groups[module.group].push(module);
+      }
+
+      DOM.moduleNav.innerHTML = Object.entries(groups).map(([group, modules]) => `
+    <section class="module-section">
+      <h3 class="module-section-title">${group}</h3>
+      <div class="module-list">
+        ${modules.map(module => `
+          <button class="module-button ${module.id === state.activeModuleId ? "active" : ""}" data-module-id="${module.id}">
+            <strong>${module.title}</strong>
+            <span>${module.lead}</span>
+          </button>
+        `).join("")}
+      </div>
+    </section>
+  `).join("");
+
+      $all(".module-button", DOM.moduleNav).forEach(button => {
+        button.addEventListener("click", () => {
+          state.activeModuleId = button.dataset.moduleId;
+          renderModuleNav();
+          renderActiveModule();
+          closeSidebar();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function renderActiveModule() {
+      const module = getActiveModule();
+      const index = moduleIndexById(module.id) + 1;
+
+      DOM.currentTitle.textContent = module.title;
+      DOM.currentGroup.textContent = module.group;
+      DOM.currentLead.textContent = module.lead;
+      DOM.moduleCounter.textContent = `${index} / ${MODULES.length}`;
+      DOM.bridgeTitle.textContent = module.bridgeTitle;
+      DOM.bridgeText.textContent = module.bridgeText;
+      DOM.bridgeTags.innerHTML = module.tags.map(tag => `<span class="tag">${tag}</span>`).join("");
+      DOM.frameConcept.textContent = module.concept;
+      DOM.frameExample.textContent = module.example;
+      DOM.frameAbstract.textContent = module.abstract;
+      DOM.frameWorld.textContent = module.world;
+
+      renderLabForModule(module);
+    }
+
+    function renderLabForModule(module) {
+      const rendererMap = {
+        placeValue: renderPlaceValueLab,
+        decimal: renderDecimalLab,
+        fraction: renderFractionLab,
+        operations: renderOperationsLab,
+        inverse: renderInverseLab,
+        ratio: renderRatioLab,
+        change: renderChangeLab,
+        geometry: renderGeometryLab,
+        data: renderDataLab
+      };
+
+      const renderer = rendererMap[module.lab];
+      renderer(module);
+    }
+
+    function drawActiveSmallCanvases() {
+      const module = getActiveModule();
+      if (module.lab === "ratio") drawRatioCanvasIfNeeded();
+      if (module.lab === "change") drawChangeCanvasIfNeeded();
+      if (module.lab === "data") drawDataCanvasesIfNeeded();
+    }
+
+    /* --------------------------------------------------
+       Basic number / operation labs
+    -------------------------------------------------- */
+
+    function renderPlaceValueLab() {
+      DOM.labArea.innerHTML = `
+    <div class="lab-stack">
+      <div class="control-row">
+        <div class="field">
+          <label for="placeInput">数を入れる</label>
+          <input id="placeInput" class="number-input" type="number" min="0" max="99999" value="3482" />
+        </div>
+        <div class="button-row">
+          <button class="soft-button" data-delta="1">+1</button>
+          <button class="soft-button" data-delta="10">+10</button>
+          <button class="soft-button" data-delta="100">+100</button>
+          <button class="soft-button" data-delta="1000">+1000</button>
+        </div>
+      </div>
+      <div id="placeExpanded" class="formula-strip"></div>
+      <div id="placeGrid" class="place-grid"></div>
+      <div class="message-box">
+        1つ右の位に動くと値は 1/10、1つ左の位に動くと値は 10倍になります。数字ではなく「位置」が意味を作っています。
+      </div>
+    </div>
+  `;
+
+      const input = $("#placeInput");
+      $all("[data-delta]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          input.value = clamp((parseInt(input.value, 10) || 0) + Number(btn.dataset.delta), 0, 99999);
+          updatePlaceValueLab();
+        });
+      });
+      input.addEventListener("input", updatePlaceValueLab);
+      updatePlaceValueLab();
+    }
+
+    function updatePlaceValueLab() {
+      const input = $("#placeInput");
+      const value = clamp(parseInt(input.value, 10) || 0, 0, 99999);
+      input.value = value;
+
+      const places = [
+        { label: "万", base: 10000 },
+        { label: "千", base: 1000 },
+        { label: "百", base: 100 },
+        { label: "十", base: 10 },
+        { label: "一", base: 1 }
+      ];
+
+      const parts = places.map(place => {
+        const digit = Math.floor(value / place.base) % 10;
+        return { ...place, digit };
+      });
+
+      const nonZero = parts.filter(part => part.digit !== 0);
+      $("#placeExpanded").textContent = nonZero.length
+        ? `${fmt(value)} = ` + nonZero.map(part => `${part.digit}×${fmt(part.base)}`).join(" + ")
+        : "0 は 0 個の束。どの位にもまだ何もありません。";
+
+      $("#placeGrid").innerHTML = parts.map(part => `
+    <article class="place-card">
+      <h4>${part.label}の位</h4>
+      <div class="big-number">${part.digit}</div>
+      <p>${fmt(part.base)} が ${part.digit} 個</p>
+      <div class="digit-blocks">
+        ${Array.from({ length: part.digit }, () => `<span class="digit-dot"></span>`).join("")}
+      </div>
+    </article>
+  `).join("");
+
+      setInsights([
+        `${fmt(value)} は、位ごとの束に分解すると構造が見える。`,
+        `10個の一が1個の十になり、10個の十が1個の百になる。位取りは“束ねるルール”。`,
+        `人口や予算の桁を見ると、現象のスケール感を一瞬で読める。`
+      ]);
+    }
+
+    function renderDecimalLab() {
+      DOM.labArea.innerHTML = `
+    <div class="lab-stack">
+      <div class="control-row">
+        <div class="field">
+          <label for="decimalRange">小数を動かす</label>
+          <div class="range-row">
+            <input id="decimalRange" type="range" min="0" max="10" step="0.01" value="2.37" />
+            <input id="decimalInput" class="number-input" type="number" min="0" max="10" step="0.01" value="2.37" />
+          </div>
+        </div>
+      </div>
+      <div class="number-line-card">
+        <div class="number-line" id="decimalLine">
+          <div class="number-line-ticks" id="decimalTicks"></div>
+          <div class="number-line-marker" id="decimalMarker"></div>
+        </div>
+      </div>
+      <div class="formula-strip" id="decimalBreakdown"></div>
+      <div class="place-grid" id="decimalPlaces"></div>
+    </div>
+  `;
+
+      const ticks = $("#decimalTicks");
+      ticks.innerHTML = Array.from({ length: 11 }, (_, i) => `
+    <div class="tick" style="left: calc(16px + (${i} / 10) * (100% - 32px));"><span>${i}</span></div>
+  `).join("");
+
+      const range = $("#decimalRange");
+      const input = $("#decimalInput");
+      const sync = source => {
+        const val = clamp(Number(source.value) || 0, 0, 10);
+        range.value = val;
+        input.value = val;
+        updateDecimalLab();
+      };
+      range.addEventListener("input", () => sync(range));
+      input.addEventListener("input", () => sync(input));
+      updateDecimalLab();
+    }
+
+    function updateDecimalLab() {
+      const value = clamp(Number($("#decimalInput").value) || 0, 0, 10);
+      $("#decimalRange").value = value;
+      $("#decimalInput").value = value;
+
+      const ones = Math.floor(value);
+      const tenths = Math.floor(value * 10) % 10;
+      const hundredths = Math.round(value * 100) % 10;
+
+      $("#decimalMarker").style.left = `calc(16px + ${(value / 10) * 100}% - ${(value / 10) * 32}px)`;
+      $("#decimalBreakdown").textContent = `${fmt(value)} = ${ones} + ${tenths}/10 + ${hundredths}/100`;
+
+      $("#decimalPlaces").innerHTML = `
+    <article class="place-card">
+      <h4>一の位</h4>
+      <div class="big-number">${ones}</div>
+      <p>整数の部分</p>
+    </article>
+    <article class="place-card">
+      <h4>1/10の位</h4>
+      <div class="big-number">${tenths}</div>
+      <p>1を10こに分けたうちの数</p>
+    </article>
+    <article class="place-card">
+      <h4>1/100の位</h4>
+      <div class="big-number">${hundredths}</div>
+      <p>さらに細かい測定</p>
+    </article>
+  `;
+
+      setInsights([
+        `${fmt(value)} は、整数の世界を細かく拡張したもの。小数点の右でも位取りは続いている。`,
+        `0.1 は 1/10。整数の“束ねるルール”を、今度は細かく分ける方向へ使っている。`,
+        `金利・温度・レイテンシのように、小さな差が重要な世界では小数が本体になる。`
+      ]);
+    }
+
+    function renderFractionLab() {
+      DOM.labArea.innerHTML = `
+    <div class="lab-stack">
+      <div class="control-row">
+        <div class="field">
+          <label for="fractionDen">分母</label>
+          <div class="range-row">
+            <input id="fractionDen" type="range" min="2" max="12" step="1" value="4" />
+            <input id="fractionDenInput" class="number-input" type="number" min="2" max="12" step="1" value="4" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="fractionNum">分子</label>
+          <div class="range-row">
+            <input id="fractionNum" type="range" min="0" max="20" step="1" value="3" />
+            <input id="fractionNumInput" class="number-input" type="number" min="0" max="20" step="1" value="3" />
+          </div>
+        </div>
+      </div>
+      <div class="fraction-visual" id="fractionVisual"></div>
+      <div class="stat-grid" id="fractionStats"></div>
+      <div class="formula-strip" id="fractionMeaning"></div>
+    </div>
+  `;
+
+      const denRange = $("#fractionDen");
+      const denInput = $("#fractionDenInput");
+      const numRange = $("#fractionNum");
+      const numInput = $("#fractionNumInput");
+
+      function syncDen(source) {
+        const den = clamp(parseInt(source.value, 10) || 2, 2, 12);
+        denRange.value = den;
+        denInput.value = den;
+        updateFractionLab();
+      }
+
+      function syncNum(source) {
+        const num = clamp(parseInt(source.value, 10) || 0, 0, 20);
+        numRange.value = num;
+        numInput.value = num;
+        updateFractionLab();
+      }
+
+      denRange.addEventListener("input", () => syncDen(denRange));
+      denInput.addEventListener("input", () => syncDen(denInput));
+      numRange.addEventListener("input", () => syncNum(numRange));
+      numInput.addEventListener("input", () => syncNum(numInput));
+      updateFractionLab();
+    }
+
+    function updateFractionLab() {
+      const den = clamp(parseInt($("#fractionDenInput").value, 10) || 2, 2, 12);
+      const num = clamp(parseInt($("#fractionNumInput").value, 10) || 0, 0, 20);
+      $("#fractionDen").value = den;
+      $("#fractionDenInput").value = den;
+      $("#fractionNum").value = num;
+      $("#fractionNumInput").value = num;
+
+      const g = gcd(num, den);
+      const reducedNum = num / g;
+      const reducedDen = den / g;
+      const value = num / den;
+      const whole = Math.floor(value);
+      const rem = num % den;
+      const barCount = Math.max(1, Math.ceil(num / den) || 1);
+
+      $("#fractionVisual").innerHTML = Array.from({ length: barCount }, (_, barIndex) => {
+        const filled = clamp(num - barIndex * den, 0, den);
+        return `
+      <div class="fraction-bar">
+        <div class="fraction-strip" style="--segments:${den}">
+          ${Array.from({ length: den }, (_, i) => `<div class="fraction-segment ${i < filled ? "filled" : ""}"></div>`).join("")}
+        </div>
+      </div>
+    `;
+      }).join("");
+
+      $("#fractionStats").innerHTML = `
+    <article class="stat-card">
+      <h4>約分</h4>
+      <div class="big-number">${reducedNum}/${reducedDen}</div>
+      <p>同じ量を、より短く表す</p>
+    </article>
+    <article class="stat-card">
+      <h4>小数</h4>
+      <div class="big-number">${fmt(value, 3)}</div>
+      <p>分数は小数にも変換できる</p>
+    </article>
+    <article class="stat-card">
+      <h4>百分率</h4>
+      <div class="big-number">${fmt(value * 100, 1)}%</div>
+      <p>全体を100で見る視点</p>
+    </article>
+  `;
+
+      const mixed = whole > 0 && rem > 0 ? `${whole} と ${rem}/${den}` : `${num}/${den}`;
+      $("#fractionMeaning").textContent = `${num}/${den} = ${mixed} = ${fmt(value, 3)} = ${fmt(value * 100, 1)}%`;
+
+      setInsights([
+        `分数は“部分”を表すだけでなく、“割り算の結果”や“比率”も表せる。`,
+        `${num}/${den} は、表現が違っても同じ量を指す。分数・小数・百分率は見方の違い。`,
+        `濃度、確率、持ち分、モデル混合比など、現実の関係は分数として現れる。`
+      ]);
+    }
+
+    function renderOperationsLab() {
+      DOM.labArea.innerHTML = `
+    <div class="lab-stack">
+      <div class="control-row">
+        <div class="field compact">
+          <label for="opA">A</label>
+          <input id="opA" class="number-input" type="number" min="0" max="12" step="1" value="4" />
+        </div>
+        <div class="field compact">
+          <label for="opSymbol">演算</label>
+          <select id="opSymbol" class="select-input">
+            <option value="+">＋</option>
+            <option value="-">－</option>
+            <option value="*">×</option>
+            <option value="/">÷</option>
+          </select>
+        </div>
+        <div class="field compact">
+          <label for="opB">B</label>
+          <input id="opB" class="number-input" type="number" min="1" max="12" step="1" value="3" />
+        </div>
+      </div>
+      <div id="operationStage" class="operation-stage"></div>
+      <div class="message-box">
+        足し算は結合、引き算は差、掛け算は配列や拡大、割り算は等しい分配として読むと、暗記でなく構造になる。
+      </div>
+    </div>
+  `;
+
+      $("#opA").addEventListener("input", updateOperationsLab);
+      $("#opB").addEventListener("input", updateOperationsLab);
+      $("#opSymbol").addEventListener("change", updateOperationsLab);
+      updateOperationsLab();
+    }
+
+    function updateOperationsLab() {
+      let a = clamp(parseInt($("#opA").value, 10) || 0, 0, 12);
+      let b = clamp(parseInt($("#opB").value, 10) || 1, 1, 12);
+      const op = $("#opSymbol").value;
+
+      if (op === "-" && b > a) b = a;
+      $("#opA").value = a;
+      $("#opB").value = b;
+
+      let result = 0;
+      let meaning = "";
+      let visual = "";
+
+      if (op === "+") {
+        result = a + b;
+        meaning = "足し算は、別々だった量をひとつのまとまりに結合する操作。";
+        visual = `
+      <div class="bar-visual">
+        <div class="bar-track">
+          <div class="bar-segment a" style="width:${(a / (a + b || 1)) * 100}%"></div>
+          <div class="bar-segment b" style="width:${(b / (a + b || 1)) * 100}%"></div>
+        </div>
+        <span>${a} と ${b} を合わせて ${result}</span>
+      </div>
+    `;
+      } else if (op === "-") {
+        result = a - b;
+        meaning = "引き算は、全体から一部を外して差を見る操作。";
+        visual = `
+      <div class="bar-visual">
+        <div class="bar-track">
+          <div class="bar-segment a" style="width:${(result / (a || 1)) * 100}%"></div>
+          <div class="bar-segment b" style="width:${(b / (a || 1)) * 100}%"></div>
+        </div>
+        <span>${a} から ${b} を外すと ${result}</span>
+      </div>
+    `;
+      } else if (op === "*") {
+        result = a * b;
+        meaning = "掛け算は、同じ大きさのまとまりを何個も並べる操作。配列で見ると構造が見やすい。";
+        visual = `
+      <div class="square-grid" style="grid-template-columns: repeat(${b}, 18px);">
+        ${Array.from({ length: result }, () => `<span></span>`).join("")}
+      </div>
+      <div class="operation-meaning">${a} 行 × ${b} 列 = ${result} 個</div>
+    `;
+      } else {
+        result = a / b;
+        meaning = "割り算は、量を等しく配る操作。割り切れないときは余りや分数として理解できる。";
+        const whole = Math.floor(a / b);
+        const remainder = a % b;
+        const buckets = Array.from({ length: b }, (_, bucket) => {
+          const items = whole + (bucket < remainder ? 1 : 0);
+          return `<div class="share-bucket">${Array.from({ length: items }, () => `<span></span>`).join("")}</div>`;
+        }).join("");
+        visual = `
+      <div class="share-groups">${buckets}</div>
+      <div class="operation-meaning">${a} 個を ${b} グループに分ける → 1グループ ${fmt(result, 2)} 個</div>
+    `;
+      }
+
+      $("#operationStage").innerHTML = `
+    <div class="stat-grid">
+      <article class="stat-card">
+        <h4>式</h4>
+        <div class="big-number">${a} ${symbolLabel(op)} ${b} = ${fmt(result, 2)}</div>
+        <p>${meaning}</p>
+      </article>
+      <article class="stat-card">
+        <h4>世界での使い方</h4>
+        <div class="big-number">${operationWorldLabel(op)}</div>
+        <p>${operationWorldText(op)}</p>
+      </article>
+    </div>
+    ${visual}
+  `;
+
+      setInsights([
+        `同じ計算でも、量の“見方”を変えると理解が深くなる。`,
+        `掛け算は反復加算でもあるが、配列・面積・拡大として見ると抽象化しやすい。`,
+        `収支、平均、速度、面積、AIの線形結合まで、四則演算が世界のモデルの核になる。`
+      ]);
+    }
+
+    function symbolLabel(op) {
+      return op === "*" ? "×" : op === "/" ? "÷" : op;
+    }
+
+    function operationWorldLabel(op) {
+      return {
+        "+": "在庫や資源を合算する",
+        "-": "消費や差分を読む",
+        "*": "単価×数量・拡大率",
+        "/": "公平配分・単位あたり"
+      }[op];
+    }
+
+    function operationWorldText(op) {
+      return {
+        "+": "売上の合計、得点の合計、距離の合計など。",
+        "-": "コスト差、残量、気温差、誤差など。",
+        "*": "売上 = 価格×数量、面積 = たて×よこ、行列の反復構造など。",
+        "/": "平均、速度、密度、1人あたり・1個あたりなど。"
+      }[op];
+    }
+
+    /* --------------------------------------------------
+       Inverse lab: rule machine, inverse puzzle, structure coach
+    -------------------------------------------------- */
+
+    const STRUCTURE_TREE = {
+      kind: "eq",
+      left: {
+        id: "S1",
+        kind: "op",
+        op: "*",
+        left: {
+          id: "S2",
+          kind: "op",
+          op: "-",
+          left: {
+            id: "S3",
+            kind: "op",
+            op: "/",
+            left: {
+              id: "S4",
+              kind: "op",
+              op: "+",
+              left: { kind: "num", value: 63 },
+              right: { kind: "box", label: "□" }
+            },
+            right: { kind: "num", value: 5 }
+          },
+          right: { kind: "num", value: 15 }
+        },
+        right: { kind: "num", value: 6 }
+      },
+      right: { kind: "num", value: 12 }
+    };
+
+    const structureState = {
+      collapsed: {},
+      nextLetterCode: 65,
+      order: []
+    };
+
+    const PUZZLES = [
+      { id: "p1", label: "x + 8 = 13", type: "add", k: 8, rhs: 13, solution: 5 },
+      { id: "p2", label: "x - 4 = 9", type: "sub", k: 4, rhs: 9, solution: 13 },
+      { id: "p3", label: "x × 3 = 18", type: "mul", k: 3, rhs: 18, solution: 6 },
+      { id: "p4", label: "x ÷ 5 = 7", type: "div", k: 5, rhs: 7, solution: 35 }
+    ];
+
+    const puzzleState = {
+      selectedId: "p1",
+      solved: false,
+      animating: false
+    };
+
+    function renderInverseLab() {
+      DOM.labArea.innerHTML = `
+    <div class="lab-stack">
+      <div class="tab-row" id="inverseTabs">
+        <button class="tab-button ${state.inverse.tab === "machine" ? "active" : ""}" data-tab="machine">ルールマシン</button>
+        <button class="tab-button ${state.inverse.tab === "puzzle" ? "active" : ""}" data-tab="puzzle">逆算パズル</button>
+        <button class="tab-button ${state.inverse.tab === "structure" ? "active" : ""}" data-tab="structure">構造を見る</button>
+      </div>
+      <div id="inversePanel"></div>
+    </div>
+  `;
+
+      $all("[data-tab]", $("#inverseTabs")).forEach(button => {
+        button.addEventListener("click", () => {
+          state.inverse.tab = button.dataset.tab;
+          renderInverseLab();
+        });
+      });
+
+      if (state.inverse.tab === "machine") renderRuleMachinePanel();
+      if (state.inverse.tab === "puzzle") renderPuzzlePanel();
+      if (state.inverse.tab === "structure") renderStructurePanel();
+    }
+
+    function renderRuleMachinePanel() {
+      const panel = $("#inversePanel");
+      panel.innerHTML = `
+    <div class="lab-stack">
+      <div class="control-row">
+        <div class="field wide">
+          <label for="ruleInput">f(x) を入力</label>
+          <input id="ruleInput" class="text-input" type="text" value="f(x) = (x + 7) * 3" />
+        </div>
+        <div class="field compact">
+          <label for="ruleX">x</label>
+          <input id="ruleX" class="number-input" type="number" step="0.1" value="5" />
+        </div>
+      </div>
+      <div class="sample-row">
+        <button class="sample-button" data-rule="f(x) = x + 7">x + 7</button>
+        <button class="sample-button" data-rule="f(x) = x * 3">x × 3</button>
+        <button class="sample-button" data-rule="f(x) = (x + 7) * 3">(x + 7) × 3</button>
+        <button class="sample-button" data-rule="f(x) = (x / 2) - 4">(x ÷ 2) - 4</button>
+      </div>
+      <div class="machine-wrap">
+        <div class="flow-node">
+          <div>入力</div>
+          <strong id="machineInputValue">5</strong>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="machine-box">
+          <div>
+            <h4>rule machine</h4>
+            <div class="step-stack" id="machineSteps"></div>
+          </div>
+        </div>
+        <div class="flow-arrow">→</div>
+        <div class="flow-node">
+          <div>出力</div>
+          <strong id="machineOutputValue">36</strong>
+        </div>
+      </div>
+      <div class="inverse-box">
+        <div class="mini-card">
+          <div class="field-label">forward</div>
+          <code id="forwardExprCode"></code>
+        </div>
+        <div class="mini-card">
+          <div class="field-label">inverse</div>
+          <code id="inverseExprCode"></code>
+        </div>
+      </div>
+      <div class="machine-meta">
+        <div class="mini-card">
+          <h4>入力 → 出力</h4>
+          <div class="trace-strip" id="forwardTrace"></div>
+        </div>
+        <div class="mini-card">
+          <h4>出力 → 元の入力</h4>
+          <div class="trace-strip" id="inverseTrace"></div>
+        </div>
+      </div>
+      <div class="message-box" id="ruleMessage">
+        x がどんなルールを通って結果になったかを見ると、関数が「変換機械」として直感的に理解できます。
+      </div>
+    </div>
+  `;
+
+      $("#ruleInput").addEventListener("input", updateRuleMachinePanel);
+      $("#ruleX").addEventListener("input", updateRuleMachinePanel);
+      $all("[data-rule]").forEach(button => {
+        button.addEventListener("click", () => {
+          $("#ruleInput").value = button.dataset.rule.replace(/×/g, "*").replace(/÷/g, "/");
+          updateRuleMachinePanel();
+        });
+      });
+      updateRuleMachinePanel();
+    }
+
+    function updateRuleMachinePanel() {
+      const rawInput = $("#ruleInput").value.trim();
+      const xValue = Number($("#ruleX").value || 0);
+      $("#machineInputValue").textContent = fmt(xValue, 2);
+
+      try {
+        const expression = normalizeRuleInput(rawInput);
+        const ast = parseExpression(tokenize(expression));
+        if (!containsVar(ast)) throw new Error("x が見つかりません。x を1回だけ含む式を入れてください。");
+        const steps = deriveRuleSteps(ast);
+        const output = steps.reduce((acc, step) => step.apply(acc), xValue);
+        const recovered = steps.slice().reverse().reduce((acc, step) => step.invert(acc), output);
+        const inverseExpr = buildInverseExpression(steps);
+
+        $("#machineSteps").innerHTML = steps.map(step => `<span class="step-chip">${step.forwardLabel}</span>`).join("") || `<span class="step-chip">そのまま</span>`;
+        $("#machineOutputValue").textContent = fmt(output, 4);
+        $("#forwardExprCode").textContent = `f(x) = ${expression.replace(/\*/g, "×").replace(/\//g, "÷")}`;
+        $("#inverseExprCode").textContent = `f⁻¹(x) = ${inverseExpr.replace(/\*/g, "×").replace(/\//g, "÷")}`;
+        $("#forwardTrace").innerHTML = renderTraceChips(xValue, steps.map(step => step.forwardLabel), output);
+        $("#inverseTrace").innerHTML = renderTraceChips(output, steps.slice().reverse().map(step => step.inverseLabel), recovered);
+        $("#ruleMessage").className = "message-box";
+        $("#ruleMessage").textContent = "外から順にルールを適用し、逆では内側からほどく。関数と逆関数は“行き”と“戻り”の関係です。";
+
+        setInsights([
+          `関数は、x に対して操作を順番にかける“ルールマシン”として見ると直感的になる。`,
+          `逆関数は、その操作列を逆順にして逆の操作へ入れ替えたもの。`,
+          `AIでも物理でも、入力を出力へ変換するモデルと、その逆推定の両方が重要になる。`
+        ]);
+      } catch (error) {
+        $("#machineSteps").innerHTML = `<span class="step-chip">?</span>`;
+        $("#machineOutputValue").textContent = "—";
+        $("#forwardExprCode").textContent = "f(x) = ?";
+        $("#inverseExprCode").textContent = "f⁻¹(x) = ?";
+        $("#forwardTrace").innerHTML = "";
+        $("#inverseTrace").innerHTML = "";
+        $("#ruleMessage").className = "message-box error";
+        $("#ruleMessage").textContent = error.message || "式を読み取れませんでした。例: f(x) = (x + 7) * 3";
+        setInsights([
+          `関数は“x を1回だけ含む操作列”だと逆向きにたどりやすい。`,
+          `式の構造が曖昧だと、逆の操作も曖昧になる。`,
+          `まずは x + 7 や (x + 7) * 3 のような1本の変換列で感覚をつかむとよい。`
+        ]);
+      }
+    }
+
+    function renderTraceChips(startValue, labels, endValue) {
+      const values = [fmt(startValue, 4), ...labels, fmt(endValue, 4)];
+      return values.map((item, index) => {
+        const isOperation = index > 0 && index < values.length - 1;
+        return `<span class="step-chip">${isOperation ? item : item}</span>`;
+      }).join("");
+    }
+
+    function renderPuzzlePanel() {
+      const panel = $("#inversePanel");
+      const selected = PUZZLES.find(p => p.id === puzzleState.selectedId);
+      panel.innerHTML = `
+    <div class="lab-stack">
+      <div class="control-row">
+        <div class="field">
+          <label for="puzzleSelect">方程式を選ぶ</label>
+          <select id="puzzleSelect" class="select-input">
+            ${PUZZLES.map(p => `<option value="${p.id}" ${p.id === puzzleState.selectedId ? "selected" : ""}>${p.label}</option>`).join("")}
+          </select>
+        </div>
+        <div class="button-row">
+          <button class="primary-button" id="puzzleStepButton">${puzzleState.solved ? "もう一度見る" : "外側の操作をはずす"}</button>
+        </div>
+      </div>
+      <div class="balance-stage">
+        <div class="balance-side" id="balanceLeft"></div>
+        <div class="balance-equals">=</div>
+        <div class="balance-side" id="balanceRight"></div>
+      </div>
+      <div class="operation-banner" id="puzzleBanner"></div>
+      <div class="solution-ladder" id="puzzleLadder"></div>
+    </div>
+  `;
+
+      $("#puzzleSelect").addEventListener("change", event => {
+        puzzleState.selectedId = event.target.value;
+        puzzleState.solved = false;
+        renderPuzzlePanel();
+      });
+
+      $("#puzzleStepButton").addEventListener("click", () => {
+        if (puzzleState.solved) {
+          puzzleState.solved = false;
+          renderPuzzlePanel();
+        } else {
+          animatePuzzleStep(selected);
+        }
+      });
+
+      drawPuzzle(selected);
+    }
+
+    function drawPuzzle(puzzle) {
+      const left = $("#balanceLeft");
+      const right = $("#balanceRight");
+
+      if (!puzzleState.solved) {
+        left.innerHTML = puzzleLeftTokens(puzzle).join("");
+        right.innerHTML = `<div class="equation-token">${fmt(puzzle.rhs)}</div>`;
+        $("#puzzleBanner").textContent = puzzleBannerText(puzzle);
+        $("#puzzleLadder").innerHTML = `<div class="ladder-step">${puzzle.label}</div>`;
+      } else {
+        left.innerHTML = `<div class="equation-token variable">x</div>`;
+        right.innerHTML = `<div class="equation-token">${fmt(puzzle.solution)}</div>`;
+        $("#puzzleBanner").textContent = `${puzzleInverseLabel(puzzle)} を両辺にすると、外側の操作が消えて x が残る。`;
+        $("#puzzleLadder").innerHTML = `
+      <div class="ladder-step">${puzzle.label}</div>
+      <div class="ladder-step">${puzzleInverseLabel(puzzle)} を両辺にする</div>
+      <div class="ladder-step">x = ${fmt(puzzle.solution)}</div>
+    `;
+      }
+
+      setInsights([
+        `逆算では、いちばん外側の操作から外す。箱を開ける順番を逆にするイメージ。`,
+        `+8 を外すには -8、×3 を外すには ÷3。打ち消す操作の組がある。`,
+        `原因分析・デバッグ・逆問題は、どれも“結果から逆にたどる”という同じ思考を使う。`
+      ]);
+    }
+
+    function puzzleLeftTokens(puzzle) {
+      switch (puzzle.type) {
+        case "add":
+          return [`<div class="equation-token variable">x</div>`, `<div class="equation-token operator">+${fmt(puzzle.k)}</div>`];
+        case "sub":
+          return [`<div class="equation-token variable">x</div>`, `<div class="equation-token operator">-${fmt(puzzle.k)}</div>`];
+        case "mul":
+          return [`<div class="equation-token variable">x</div>`, `<div class="equation-token operator">×${fmt(puzzle.k)}</div>`];
+        case "div":
+          return [`<div class="equation-token variable">x</div>`, `<div class="equation-token operator">÷${fmt(puzzle.k)}</div>`];
+        default:
+          return [];
+      }
+    }
+
+    function puzzleBannerText(puzzle) {
+      return {
+        add: `左にある +${fmt(puzzle.k)} を外すには、両辺に -${fmt(puzzle.k)} をする。`,
+        sub: `左にある -${fmt(puzzle.k)} を外すには、両辺に +${fmt(puzzle.k)} をする。`,
+        mul: `左にある ×${fmt(puzzle.k)} を外すには、両辺を ÷${fmt(puzzle.k)} する。`,
+        div: `左にある ÷${fmt(puzzle.k)} を外すには、両辺を ×${fmt(puzzle.k)} する。`
+      }[puzzle.type];
+    }
+
+    function puzzleInverseLabel(puzzle) {
+      return {
+        add: `-${fmt(puzzle.k)}`,
+        sub: `+${fmt(puzzle.k)}`,
+        mul: `÷${fmt(puzzle.k)}`,
+        div: `×${fmt(puzzle.k)}`
+      }[puzzle.type];
+    }
+
+    function animatePuzzleStep(puzzle) {
+      if (puzzleState.animating) return;
+      puzzleState.animating = true;
+      const opToken = $("#balanceLeft .equation-token.operator");
+      if (opToken) opToken.classList.add("removing");
+
+      const ghostLeft = document.createElement("div");
+      ghostLeft.className = "ghost-chip";
+      ghostLeft.textContent = puzzleInverseLabel(puzzle);
+      const ghostRight = document.createElement("div");
+      ghostRight.className = "ghost-chip";
+      ghostRight.textContent = puzzleInverseLabel(puzzle);
+      $("#balanceLeft").appendChild(ghostLeft);
+      $("#balanceRight").appendChild(ghostRight);
+
+      setTimeout(() => {
+        puzzleState.solved = true;
+        puzzleState.animating = false;
+        drawPuzzle(puzzle);
+      }, 760);
+    }
+
+    function renderStructurePanel() {
+      const panel = $("#inversePanel");
+      panel.innerHTML = `
+    <div class="lab-stack">
+      <div class="button-row">
+        <button class="soft-button" id="structureReset">reset</button>
+        <button class="primary-button" id="structureAuto">A → B → C を自動で見る</button>
+      </div>
+      <div class="structure-layout">
+        <div class="structure-card">
+          <h4>Equation</h4>
+          <div class="equation-text" id="structureEquation"></div>
+          <p class="helper">外側のまとまりに見える部分をクリックすると、A, B, C... のように名前を付けられます。</p>
+        </div>
+        <div class="structure-card">
+          <h4>Named structures</h4>
+          <div class="mapping-list" id="structureMappings"></div>
+        </div>
+      </div>
+      <div class="structure-card">
+        <h4>Outer → Inner solving path</h4>
+        <div class="solution-ladder" id="structureLadder"></div>
+      </div>
+    </div>
+  `;
+
+      $("#structureReset").addEventListener("click", () => {
+        structureState.collapsed = {};
+        structureState.order = [];
+        structureState.nextLetterCode = 65;
+        renderStructurePanel();
+      });
+
+      $("#structureAuto").addEventListener("click", () => {
+        structureState.collapsed = {};
+        structureState.order = [];
+        structureState.nextLetterCode = 65;
+        const ids = ["S2", "S3", "S4"];
+        ids.forEach((id, index) => {
+          setTimeout(() => {
+            collapseStructureNode(id);
+            renderStructurePanel();
+          }, index * 260);
+        });
+      });
+
+      drawStructure();
+    }
+
+    function drawStructure() {
+      $("#structureEquation").innerHTML = `${renderStructureNode(STRUCTURE_TREE.left)} = ${renderStructureNode(STRUCTURE_TREE.right)}`;
+      $("#structureMappings").innerHTML = structureState.order.length
+        ? structureState.order.map(id => {
+          const label = structureState.collapsed[id];
+          const node = findStructureNodeById(STRUCTURE_TREE.left, id);
+          return `
+        <div class="mapping-item">
+          <strong>${label}</strong>
+          <div class="equation-text">${label} = ${renderStructureNode(node, { expandId: id })}</div>
+        </div>
+      `;
+        }).join("")
+        : `<div class="message-box">まだラベルはありません。外側の構造をクリックすると、A × 6 = 12 のように見やすくなります。</div>`;
+
+      $("#structureLadder").innerHTML = structureLadderSteps().map(step => `<div class="ladder-step">${step}</div>`).join("");
+
+      $all(".structure-clickable").forEach(node => {
+        node.addEventListener("click", () => {
+          collapseStructureNode(node.dataset.id);
+          renderStructurePanel();
+        });
+      });
+
+      setInsights([
+        `計算が難しい式でも、まず“外側の骨格”を見ると簡単になる。`,
+        `A × 6 = 12 のように置き換えるのは、複雑さを一段ずつ圧縮する操作。`,
+        `プログラムやAIモデルも、巨大な処理をモジュール化して理解する点で同じ。`
+      ]);
+    }
+
+    function collapseStructureNode(id) {
+      if (structureState.collapsed[id]) return;
+      structureState.collapsed[id] = String.fromCharCode(structureState.nextLetterCode++);
+      structureState.order.push(id);
+    }
+
+    function renderStructureNode(node, options = {}) {
+      const expandId = options.expandId;
+      if (!node) return "";
+      if (node.id && structureState.collapsed[node.id] && node.id !== expandId) {
+        return `<span class="structure-symbol">${structureState.collapsed[node.id]}</span>`;
+      }
+      if (node.kind === "num") return fmt(node.value);
+      if (node.kind === "box") return node.label;
+      if (node.kind === "op") {
+        const inner = `${renderStructureNode(node.left, options)} ${symbolLabel(node.op)} ${renderStructureNode(node.right, options)}`;
+        const clickable = node.id && node.id !== "S1" && node.id !== expandId;
+        return clickable
+          ? `<span class="structure-clickable" data-id="${node.id}">(${inner})</span>`
+          : `(${inner})`;
+      }
+      return "";
+    }
+
+    function findStructureNodeById(node, id) {
+      if (!node) return null;
+      if (node.id === id) return node;
+      return findStructureNodeById(node.left, id) || findStructureNodeById(node.right, id);
+    }
+
+    function structureLabelFor(id, fallback) {
+      return structureState.collapsed[id] || fallback;
+    }
+
+    function structureLadderSteps() {
+      const A = structureLabelFor("S2", "(S2)");
+      const B = structureLabelFor("S3", "(S3)");
+      const C = structureLabelFor("S4", "(S4)");
+      return [
+        `${A} × 6 = 12 → ${A} = 2`,
+        `${B} - 15 = 2 → ${B} = 17`,
+        `${C} ÷ 5 = 17 → ${C} = 85`,
+        `63 + □ = 85 → □ = 22`
+      ];
+    }
+
+    /* --------------------------------------------------
+       Expression parser for the rule machine
+    -------------------------------------------------- */
+
+    function normalizeRuleInput(raw) {
+      return raw
+        .replace(/f\s*\(\s*x\s*\)\s*=/i, "")
+        .replace(/[×✕⋅・]/g, "*")
+        .replace(/÷/g, "/")
+        .replace(/[−–—]/g, "-")
+        .trim();
+    }
+
+    function tokenize(expression) {
+      const tokens = [];
+      let i = 0;
+      while (i < expression.length) {
+        const ch = expression[i];
+        if (/\s/.test(ch)) {
+          i += 1;
+          continue;
+        }
+        if (/[0-9.]/.test(ch)) {
+          let num = ch;
+          i += 1;
+          while (i < expression.length && /[0-9.]/.test(expression[i])) {
+            num += expression[i++];
+          }
+          if ((num.match(/\./g) || []).length > 1) throw new Error("数の書き方が不正です。");
+          tokens.push({ type: "number", value: Number(num) });
+          continue;
+        }
+        if (/[xX]/.test(ch)) {
+          tokens.push({ type: "var" });
+          i += 1;
+          continue;
+        }
+        if ("+-*/()".includes(ch)) {
+          tokens.push({ type: ch });
+          i += 1;
+          continue;
+        }
+        throw new Error(`使えない文字があります: ${ch}`);
+      }
+      return tokens;
+    }
+
+    function parseExpression(tokens) {
+      let index = 0;
+
+      function peek() {
+        return tokens[index];
+      }
+
+      function consume(type) {
+        const token = tokens[index];
+        if (!token || token.type !== type) throw new Error(`式の構造が不正です。期待: ${type}`);
+        index += 1;
+        return token;
+      }
+
+      function parseAddSub() {
+        let node = parseMulDiv();
+        while (peek() && (peek().type === "+" || peek().type === "-")) {
+          const op = consume(peek().type).type;
+          const right = parseMulDiv();
+          node = { type: "op", op, left: node, right };
+        }
+        return node;
+      }
+
+      function parseMulDiv() {
+        let node = parseFactor();
+        while (peek() && (peek().type === "*" || peek().type === "/")) {
+          const op = consume(peek().type).type;
+          const right = parseFactor();
+          node = { type: "op", op, left: node, right };
+        }
+        return node;
+      }
+
+      function parseFactor() {
+        if (!peek()) throw new Error("式が途中で終わっています。");
+        if (peek().type === "number") return { type: "num", value: consume("number").value };
+        if (peek().type === "var") {
+          consume("var");
+          return { type: "var" };
+        }
+        if (peek().type === "(") {
+          consume("(");
+          const node = parseAddSub();
+          consume(")");
+          return node;
+        }
+        if (peek().type === "-") {
+          consume("-");
+          return { type: "op", op: "-", left: { type: "num", value: 0 }, right: parseFactor() };
+        }
+        throw new Error("括弧や記号の並びを読めませんでした。");
+      }
+
+      const result = parseAddSub();
+      if (index !== tokens.length) throw new Error("式の末尾に余分な記号があります。");
+      return result;
+    }
+
+    function containsVar(node) {
+      if (!node) return false;
+      if (node.type === "var") return true;
+      if (node.type === "num") return false;
+      if (node.type === "op") return containsVar(node.left) || containsVar(node.right);
+      return false;
+    }
+
+    function evalConst(node) {
+      if (!node) return null;
+      if (node.type === "num") return node.value;
+      if (node.type === "var") return null;
+      if (node.type === "op") {
+        const left = evalConst(node.left);
+        const right = evalConst(node.right);
+        if (left === null || right === null) return null;
+        if (node.op === "+") return left + right;
+        if (node.op === "-") return left - right;
+        if (node.op === "*") return left * right;
+        if (node.op === "/") {
+          if (Math.abs(right) < 1e-12) throw new Error("0で割る式は扱えません。");
+          return left / right;
+        }
+      }
+      return null;
+    }
+
+    function deriveRuleSteps(node) {
+      if (node.type === "var") return [];
+      if (node.type === "num") throw new Error("x を含む式にしてください。");
+      if (node.type !== "op") throw new Error("式の構造を読めません。");
+
+      const leftHas = containsVar(node.left);
+      const rightHas = containsVar(node.right);
+
+      if (leftHas && rightHas) throw new Error("x が2回以上出る式は、このルールマシンでは扱っていません。");
+      if (!leftHas && !rightHas) throw new Error("x が見つかりません。");
+
+      if (leftHas) {
+        const prior = deriveRuleSteps(node.left);
+        const k = evalConst(node.right);
+        if (k === null) throw new Error("x の右側は数である必要があります。");
+        return [...prior, stepFromOperator(node.op, k, "left")];
+      }
+
+      const prior = deriveRuleSteps(node.right);
+      const k = evalConst(node.left);
+      if (k === null) throw new Error("x の左側は数である必要があります。");
+      return [...prior, stepFromOperator(node.op, k, "right")];
+    }
+
+    function stepFromOperator(op, k, side) {
+      if (op === "*" && Math.abs(k) < 1e-12) {
+        throw new Error("×0 は情報を失うので、逆関数を作れません。");
+      }
+      if (op === "/" && side === "left" && Math.abs(k) < 1e-12) {
+        throw new Error("0で割る式は扱えません。");
+      }
+
+      if (side === "left") {
+        if (op === "+") return makeStep(`+ ${fmtRaw(k)}`, `- ${fmtRaw(k)}`, v => v + k, v => v - k, "add", k);
+        if (op === "-") return makeStep(`- ${fmtRaw(k)}`, `+ ${fmtRaw(k)}`, v => v - k, v => v + k, "sub", k);
+        if (op === "*") return makeStep(`× ${fmtRaw(k)}`, `÷ ${fmtRaw(k)}`, v => v * k, v => v / k, "mul", k);
+        if (op === "/") return makeStep(`÷ ${fmtRaw(k)}`, `× ${fmtRaw(k)}`, v => v / k, v => v * k, "div", k);
+      }
+
+      if (side === "right") {
+        if (op === "+") return makeStep(`+ ${fmtRaw(k)}`, `- ${fmtRaw(k)}`, v => k + v, v => v - k, "add", k);
+        if (op === "*") return makeStep(`× ${fmtRaw(k)}`, `÷ ${fmtRaw(k)}`, v => k * v, v => v / k, "mul", k);
+        if (op === "-") return makeStep(`${fmtRaw(k)} - □`, `${fmtRaw(k)} - □`, v => k - v, v => k - v, "mirror-sub", k);
+        if (op === "/") return makeStep(`${fmtRaw(k)} ÷ □`, `${fmtRaw(k)} ÷ □`, v => k / v, v => k / v, "mirror-div", k);
+      }
+
+      throw new Error("この式の形は、ルール列としてまだサポートしていません。");
+    }
+
+    function makeStep(forwardLabel, inverseLabel, apply, invert, kind, value) {
+      return { forwardLabel, inverseLabel, apply, invert, kind, value };
+    }
+
+    function buildInverseExpression(steps) {
+      let expr = "x";
+      for (let i = steps.length - 1; i >= 0; i -= 1) {
+        const step = steps[i];
+        const k = fmtRaw(step.value);
+        switch (step.kind) {
+          case "add":
+            expr = `(${expr} - ${k})`;
+            break;
+          case "sub":
+            expr = `(${expr} + ${k})`;
+            break;
+          case "mul":
+            expr = `(${expr} / ${k})`;
+            break;
+          case "div":
+            expr = `(${expr} * ${k})`;
+            break;
+          case "mirror-sub":
+            expr = `(${k} - ${expr})`;
+            break;
+          case "mirror-div":
+            expr = `(${k} / ${expr})`;
+            break;
+          default:
+            throw new Error("逆関数を作れません。");
+        }
+      }
+      return stripOuterParens(expr);
+    }
+
+    function stripOuterParens(text) {
+      if (text.startsWith("(") && text.endsWith(")")) return text.slice(1, -1);
+      return text;
+    }
+
+    /* --------------------------------------------------
+       Ratio / percentage / proportionality lab
+    -------------------------------------------------- */
+
+    function renderRatioLab(module) {
+      const defaults = {
+        percentage: "percentage",
+        ratio: "ratio",
+        "direct-proportion": "direct",
+        "inverse-proportion": "inverse"
+      };
+      const preferred = defaults[module.id];
+      if (preferred) state.ratio.mode = preferred;
+
+      DOM.labArea.innerHTML = `
+    <div class="lab-stack">
+      <div class="tab-row" id="ratioTabs">
+        <button class="tab-button ${state.ratio.mode === "percentage" ? "active" : ""}" data-mode="percentage">割合</button>
+        <button class="tab-button ${state.ratio.mode === "ratio" ? "active" : ""}" data-mode="ratio">比</button>
+        <button class="tab-button ${state.ratio.mode === "direct" ? "active" : ""}" data-mode="direct">比例</button>
+        <button class="tab-button ${state.ratio.mode === "inverse" ? "active" : ""}" data-mode="inverse">反比例</button>
+        <button class="tab-button ${state.ratio.mode === "profit" ? "active" : ""}" data-mode="profit">価格×数量</button>
+      </div>
+      <div id="ratioPanel"></div>
+    </div>
+  `;
+
+      $all("[data-mode]", $("#ratioTabs")).forEach(button => {
+        button.addEventListener("click", () => {
+          state.ratio.mode = button.dataset.mode;
+          const modeToModuleId = {
+            percentage: "percentage",
+            ratio: "ratio",
+            direct: "direct-proportion",
+            inverse: "inverse-proportion",
+            profit: "profit-lab"
+          };
+          renderRatioLab({ id: modeToModuleId[button.dataset.mode] });
+        });
+      });
+
+      updateRatioPanel();
+    }
+
+    function updateRatioPanel() {
+      const panel = $("#ratioPanel");
+      const mode = state.ratio.mode;
+
+      if (mode === "percentage") {
+        panel.innerHTML = `
+      <div class="lab-stack">
+        <div class="control-row">
+          <div class="field">
+            <label>もとにする量</label>
+            <div class="range-row">
+              <input id="wholeRange" type="range" min="20" max="500" step="1" value="${state.ratio.whole}" />
+              <input id="wholeInput" class="number-input" type="number" min="20" max="500" step="1" value="${state.ratio.whole}" />
+            </div>
+          </div>
+          <div class="field">
+            <label>割合 (%)</label>
+            <div class="range-row">
+              <input id="percentRange" type="range" min="0" max="100" step="1" value="${state.ratio.percent}" />
+              <input id="percentInput" class="number-input" type="number" min="0" max="100" step="1" value="${state.ratio.percent}" />
+            </div>
+          </div>
+        </div>
+        <div class="ratio-meter">
+          <div class="meter-track">
+            <div class="meter-fill" id="percentFill" style="width:${state.ratio.percent}%"></div>
+          </div>
+        </div>
+        <div class="stat-grid" id="percentageStats"></div>
+      </div>
+    `;
+
+        bindRangeNumberPair("whole", 20, 500, value => { state.ratio.whole = value; updateRatioPanel(); });
+        bindRangeNumberPair("percent", 0, 100, value => { state.ratio.percent = value; updateRatioPanel(); });
+
+        const part = state.ratio.whole * state.ratio.percent / 100;
+        $("#percentageStats").innerHTML = `
+      <article class="stat-card">
+        <h4>式</h4>
+        <div class="big-number">${fmt(state.ratio.whole)} × ${fmt(state.ratio.percent)}% = ${fmt(part)}</div>
+        <p>比べる量 = もとにする量 × 割合</p>
+      </article>
+      <article class="stat-card">
+        <h4>具体例</h4>
+        <div class="big-number">${fmt(state.ratio.whole)}人の ${fmt(state.ratio.percent)}% → ${fmt(part)}人</div>
+        <p>人数・売上・成長率・精度の読み方に直結する</p>
+      </article>
+    `;
+
+        setInsights([
+          `割合は、絶対量の差より“何割か”で見るための道具。`,
+          `もとにする量が変わっても、% が同じなら相対的な意味は同じ。`,
+          `成長率、金利、精度、歩留まりなど、現代の意思決定は割合で行われる。`
+        ]);
+        return;
+      }
+
+      if (mode === "ratio") {
+        panel.innerHTML = `
+      <div class="lab-stack">
+        <div class="control-row">
+          <div class="field">
+            <label>A</label>
+            <div class="range-row">
+              <input id="ratioARange" type="range" min="1" max="20" step="1" value="${state.ratio.ratioA}" />
+              <input id="ratioAInput" class="number-input" type="number" min="1" max="20" step="1" value="${state.ratio.ratioA}" />
+            </div>
+          </div>
+          <div class="field">
+            <label>B</label>
+            <div class="range-row">
+              <input id="ratioBRange" type="range" min="1" max="20" step="1" value="${state.ratio.ratioB}" />
+              <input id="ratioBInput" class="number-input" type="number" min="1" max="20" step="1" value="${state.ratio.ratioB}" />
+            </div>
+          </div>
+        </div>
+        <div class="stack-bars">
+          <div class="stack-bar">
+            <span class="part-a" style="width:${(state.ratio.ratioA / (state.ratio.ratioA + state.ratio.ratioB)) * 100}%"></span>
+            <span class="part-b" style="width:${(state.ratio.ratioB / (state.ratio.ratioA + state.ratio.ratioB)) * 100}%"></span>
+          </div>
+        </div>
+        <div class="stat-grid" id="ratioStats"></div>
+      </div>
+    `;
+
+        bindRangeNumberPair("ratioA", 1, 20, value => { state.ratio.ratioA = value; updateRatioPanel(); });
+        bindRangeNumberPair("ratioB", 1, 20, value => { state.ratio.ratioB = value; updateRatioPanel(); });
+
+        const g = gcd(state.ratio.ratioA, state.ratio.ratioB);
+        const a = state.ratio.ratioA;
+        const b = state.ratio.ratioB;
+        $("#ratioStats").innerHTML = `
+      <article class="stat-card">
+        <h4>比</h4>
+        <div class="big-number">${a}:${b}</div>
+        <p>約して ${a / g}:${b / g}</p>
+      </article>
+      <article class="stat-card">
+        <h4>割合として見る</h4>
+        <div class="big-number">A ${fmt(a / (a + b) * 100, 1)}% / B ${fmt(b / (a + b) * 100, 1)}%</div>
+        <p>比は、全体の中の配分としても読める</p>
+      </article>
+    `;
+
+        setInsights([
+          `比は“量そのもの”ではなく“バランス”を見る。`,
+          `2:3 と 4:6 は大きさは違っても構造は同じ。`,
+          `レシピ、画面比率、地図の縮尺など、世界の形を守るのが比。`
+        ]);
+        return;
+      }
+
+      if (mode === "direct") {
+        panel.innerHTML = `
+      <div class="lab-stack">
+        <div class="control-row">
+          <div class="field">
+            <label>比例定数 k</label>
+            <div class="range-row">
+              <input id="kRange" type="range" min="0.2" max="5" step="0.1" value="${state.ratio.k}" />
+              <input id="kInput" class="number-input" type="number" min="0.2" max="5" step="0.1" value="${state.ratio.k}" />
+            </div>
+          </div>
+          <div class="field">
+            <label>x</label>
+            <div class="range-row">
+              <input id="xRange" type="range" min="0" max="20" step="0.5" value="${state.ratio.x}" />
+              <input id="xInput" class="number-input" type="number" min="0" max="20" step="0.5" value="${state.ratio.x}" />
+            </div>
+          </div>
+        </div>
+        <div class="canvas-shell">
+          <h4>y = kx</h4>
+          <canvas class="ratio-canvas" id="ratioCanvas"></canvas>
+        </div>
+        <div class="stat-grid" id="directStats"></div>
+      </div>
+    `;
+        bindRangeNumberPair("k", 0.2, 5, value => { state.ratio.k = value; updateRatioPanel(); }, 0.1);
+        bindRangeNumberPair("x", 0, 20, value => { state.ratio.x = value; updateRatioPanel(); }, 0.5);
+
+        const y = state.ratio.k * state.ratio.x;
+        $("#directStats").innerHTML = `
+      <article class="stat-card">
+        <h4>現在の点</h4>
+        <div class="big-number">(${fmt(state.ratio.x, 1)}, ${fmt(y, 1)})</div>
+        <p>y = ${fmt(state.ratio.k, 1)}x</p>
+      </article>
+      <article class="stat-card">
+        <h4>意味</h4>
+        <div class="big-number">1あたり ${fmt(state.ratio.k, 1)}</div>
+        <p>k は単価・速さ・密度などの“1あたり”を表す</p>
+      </article>
+    `;
+        drawDirectProportionCanvas();
+        setInsights([
+          `比例では、x が2倍なら y も2倍。倍率が保存される。`,
+          `k は“1あたりどれだけか”を表す。単価や速さと同じ考え方。`,
+          `API料金、走行距離、電気使用量など、一定レートの世界は比例で読める。`
+        ]);
+        return;
+      }
+
+      if (mode === "inverse") {
+        panel.innerHTML = `
+      <div class="lab-stack">
+        <div class="control-row">
+          <div class="field">
+            <label>一定の積 k</label>
+            <div class="range-row">
+              <input id="invKRange" type="range" min="8" max="120" step="1" value="${state.ratio.invK}" />
+              <input id="invKInput" class="number-input" type="number" min="8" max="120" step="1" value="${state.ratio.invK}" />
+            </div>
+          </div>
+          <div class="field">
+            <label>x</label>
+            <div class="range-row">
+              <input id="invXRange" type="range" min="1" max="20" step="0.5" value="${state.ratio.invX}" />
+              <input id="invXInput" class="number-input" type="number" min="1" max="20" step="0.5" value="${state.ratio.invX}" />
+            </div>
+          </div>
+        </div>
+        <div class="canvas-shell">
+          <h4>y = k / x</h4>
+          <canvas class="ratio-canvas" id="ratioCanvas"></canvas>
+        </div>
+        <div class="stat-grid" id="inverseStats"></div>
+      </div>
+    `;
+        bindRangeNumberPair("invK", 8, 120, value => { state.ratio.invK = value; updateRatioPanel(); });
+        bindRangeNumberPair("invX", 1, 20, value => { state.ratio.invX = value; updateRatioPanel(); }, 0.5);
+
+        const y = state.ratio.invK / state.ratio.invX;
+        $("#inverseStats").innerHTML = `
+      <article class="stat-card">
+        <h4>現在の点</h4>
+        <div class="big-number">(${fmt(state.ratio.invX, 1)}, ${fmt(y, 2)})</div>
+        <p>x × y = ${fmt(state.ratio.invK)}</p>
+      </article>
+      <article class="stat-card">
+        <h4>意味</h4>
+        <div class="big-number">増えると減る</div>
+        <p>人数と時間、帯域とダウンロード時間など、総量一定の世界</p>
+      </article>
+    `;
+        drawInverseProportionCanvas();
+        setInsights([
+          `反比例では、片方が増えるともう片方は減るが、積は一定に保たれる。`,
+          `これは“総量一定の配分”の式。人数が増えるほど1人あたりの負担が減る世界。`,
+          `並列処理、通信帯域、一定距離での所要時間など、トレードオフを読むのに役立つ。`
+        ]);
+        return;
+      }
+
+      panel.innerHTML = `
+    <div class="lab-stack">
+      <div class="control-row">
+        <div class="field">
+          <label>価格</label>
+          <div class="range-row">
+            <input id="priceRange" type="range" min="100" max="5000" step="100" value="${state.ratio.price}" />
+            <input id="priceInput" class="number-input" type="number" min="100" max="5000" step="100" value="${state.ratio.price}" />
+          </div>
+        </div>
+        <div class="field">
+          <label>数量</label>
+          <div class="range-row">
+            <input id="quantityRange" type="range" min="1" max="200" step="1" value="${state.ratio.quantity}" />
+            <input id="quantityInput" class="number-input" type="number" min="1" max="200" step="1" value="${state.ratio.quantity}" />
+          </div>
+        </div>
+        <div class="field">
+          <label>原価 / 個</label>
+          <div class="range-row">
+            <input id="costRange" type="range" min="0" max="4000" step="100" value="${state.ratio.cost}" />
+            <input id="costInput" class="number-input" type="number" min="0" max="4000" step="100" value="${state.ratio.cost}" />
+          </div>
+        </div>
+      </div>
+      <div class="stat-grid" id="profitStats"></div>
+      <div class="stack-bars" id="profitBars"></div>
+    </div>
+  `;
+
+      bindRangeNumberPair("price", 100, 5000, value => { state.ratio.price = value; updateRatioPanel(); }, 100);
+      bindRangeNumberPair("quantity", 1, 200, value => { state.ratio.quantity = value; updateRatioPanel(); });
+      bindRangeNumberPair("cost", 0, 4000, value => { state.ratio.cost = value; updateRatioPanel(); }, 100);
+
+      const revenue = state.ratio.price * state.ratio.quantity;
+      const costTotal = state.ratio.cost * state.ratio.quantity;
+      const profit = revenue - costTotal;
+      const max = Math.max(revenue, costTotal, Math.abs(profit), 1);
+
+      $("#profitStats").innerHTML = `
+    <article class="stat-card">
+      <h4>売上</h4>
+      <div class="big-number">¥${fmt(revenue)}</div>
+      <p>価格 × 数量</p>
+    </article>
+    <article class="stat-card">
+      <h4>総原価</h4>
+      <div class="big-number">¥${fmt(costTotal)}</div>
+      <p>原価 × 数量</p>
+    </article>
+    <article class="stat-card">
+      <h4>利益</h4>
+      <div class="big-number">¥${fmt(profit)}</div>
+      <p>(価格 - 原価) × 数量</p>
+    </article>
+  `;
+
+      $("#profitBars").innerHTML = `
+    <div class="inline-stat"><span>売上</span><strong>¥${fmt(revenue)}</strong></div>
+    <div class="stack-bar"><span class="part-a" style="width:${(revenue / max) * 100}%"></span></div>
+    <div class="inline-stat"><span>総原価</span><strong>¥${fmt(costTotal)}</strong></div>
+    <div class="stack-bar"><span class="part-b" style="width:${(costTotal / max) * 100}%"></span></div>
+    <div class="inline-stat"><span>利益</span><strong>¥${fmt(profit)}</strong></div>
+    <div class="stack-bar"><span class="part-c" style="width:${(Math.abs(profit) / max) * 100}%"></span></div>
+  `;
+
+      setInsights([
+        `価格と数量の掛け算で売上が決まり、原価を引くと利益になる。`,
+        `比例の世界では“1個あたり”が固定されると、全体は数量に比例して増える。`,
+        `経済だけでなく、AIでも『1リクエストあたりコスト × 回数』のようなモデルで予算を読む。`
+      ]);
+    }
+
+    function bindRangeNumberPair(base, min, max, onChange, step = 1) {
+      const range = $(`#${base}Range`);
+      const input = $(`#${base}Input`);
+      if (!range || !input) return;
+      const apply = source => {
+        const value = clamp(Number(source.value) || min, min, max);
+        range.value = value;
+        input.value = value;
+        onChange(value);
+      };
+      range.step = step;
+      input.step = step;
+      range.addEventListener("input", () => apply(range));
+      input.addEventListener("input", () => apply(input));
+    }
+
+    function drawRatioCanvasIfNeeded() {
+      if (state.ratio.mode === "direct") drawDirectProportionCanvas();
+      if (state.ratio.mode === "inverse") drawInverseProportionCanvas();
+    }
+
+    function drawDirectProportionCanvas() {
+      const canvas = $("#ratioCanvas");
+      if (!canvas) return;
+      const { ctx, width, height } = fitCanvas(canvas);
+      const k = state.ratio.k;
+      const maxY = Math.max(20, k * 20);
+      drawAxes(ctx, width, height, 20, maxY);
+      const plot = getPlotRect(width, height);
+      ctx.strokeStyle = COLORS.accent;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      for (let x = 0; x <= 20; x += 0.1) {
+        const y = k * x;
+        const p = plotPoint(plot, x, y, 20, maxY);
+        if (x === 0) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+      }
+      ctx.stroke();
+
+      const point = plotPoint(plot, state.ratio.x, k * state.ratio.x, 20, maxY);
+      drawPoint(ctx, point.x, point.y, COLORS.good);
+    }
+
+    function drawInverseProportionCanvas() {
+      const canvas = $("#ratioCanvas");
+      if (!canvas) return;
+      const { ctx, width, height } = fitCanvas(canvas);
+      const k = state.ratio.invK;
+      const maxY = Math.max(20, k);
+      drawAxes(ctx, width, height, 20, maxY);
+      const plot = getPlotRect(width, height);
+      ctx.strokeStyle = COLORS.accent2;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      let started = false;
+      for (let x = 0.5; x <= 20; x += 0.05) {
+        const y = k / x;
+        if (y > maxY) continue;
+        const p = plotPoint(plot, x, y, 20, maxY);
+        if (!started) {
+          ctx.moveTo(p.x, p.y);
+          started = true;
+        } else {
+          ctx.lineTo(p.x, p.y);
+        }
+      }
+      ctx.stroke();
+
+      const y = k / state.ratio.invX;
+      const point = plotPoint(plot, state.ratio.invX, y, 20, maxY);
+      drawPoint(ctx, point.x, point.y, COLORS.warn);
+    }
+
+    /* --------------------------------------------------
+       Change / speed lab
+    -------------------------------------------------- */
+
+    function renderChangeLab(module) {
+      const preferred = module.id === "speed" ? "speed" : "rate";
+      state.change.mode = preferred;
+
+      DOM.labArea.innerHTML = `
+    <div class="lab-stack">
+      <div class="tab-row" id="changeTabs">
+        <button class="tab-button ${state.change.mode === "speed" ? "active" : ""}" data-mode="speed">速さ</button>
+        <button class="tab-button ${state.change.mode === "rate" ? "active" : ""}" data-mode="rate">change / time</button>
+      </div>
+      <div id="changePanel"></div>
+    </div>
+  `;
+
+      $all("[data-mode]", $("#changeTabs")).forEach(button => {
+        button.addEventListener("click", () => {
+          state.change.mode = button.dataset.mode;
+          renderChangeLab({ id: button.dataset.mode === "speed" ? "speed" : "rate" });
+        });
+      });
+
+      updateChangePanel();
+    }
+
+    function updateChangePanel() {
+      const panel = $("#changePanel");
+
+      if (state.change.mode === "speed") {
+        panel.innerHTML = `
+      <div class="lab-stack">
+        <div class="control-row">
+          <div class="field">
+            <label>道のり (km)</label>
+            <div class="range-row">
+              <input id="distanceRange" type="range" min="10" max="500" step="1" value="${state.change.distance}" />
+              <input id="distanceInput" class="number-input" type="number" min="10" max="500" step="1" value="${state.change.distance}" />
+            </div>
+          </div>
+          <div class="field">
+            <label>時間 (h)</label>
+            <div class="range-row">
+              <input id="timeRange" type="range" min="0.5" max="10" step="0.1" value="${state.change.time}" />
+              <input id="timeInput" class="number-input" type="number" min="0.5" max="10" step="0.1" value="${state.change.time}" />
+            </div>
+          </div>
+        </div>
+        <div class="track-scene">
+          <div class="track">
+            <div class="runner" id="runnerDot"></div>
+          </div>
+          <div class="world-hint">速度は「どれだけ進んだか」ではなく「どんなペースか」。同じ距離でも時間が違えば意味が変わります。</div>
+        </div>
+        <div class="stat-grid" id="speedStats"></div>
+      </div>
+    `;
+        bindRangeNumberPair("distance", 10, 500, value => { state.change.distance = value; updateChangePanel(); });
+        bindRangeNumberPair("time", 0.5, 10, value => { state.change.time = value; updateChangePanel(); }, 0.1);
+
+        const speed = state.change.distance / state.change.time;
+        $("#runnerDot").style.left = `${clamp(speed / 2, 0, 100)}%`;
+        $("#speedStats").innerHTML = `
+      <article class="stat-card">
+        <h4>速さ</h4>
+        <div class="big-number">${fmt(speed, 2)} km/h</div>
+        <p>道のり ÷ 時間</p>
+      </article>
+      <article class="stat-card">
+        <h4>1時間あたり</h4>
+        <div class="big-number">${fmt(speed, 2)} km</div>
+        <p>unit rate として読むと比較しやすい</p>
+      </article>
+      <article class="stat-card">
+        <h4>世界の例</h4>
+        <div class="big-number">通信 / 生産 / 物流</div>
+        <p>Mbps, 個/時, 件/秒 も全部「速さ」の仲間</p>
+      </article>
+    `;
+
+        setInsights([
+          `速さは距離の大きさではなく“時間あたりの進み方”。`,
+          `同じ道のりでも時間が半分なら、速さは2倍になる。`,
+          `通信速度や生産速度も、空間の代わりに別の量を使った“速さ”だと考えられる。`
+        ]);
+        return;
+      }
+
+      panel.innerHTML = `
+    <div class="lab-stack">
+      <div class="control-row">
+        <div class="field">
+          <label>変化量</label>
+          <div class="range-row">
+            <input id="amountRange" type="range" min="1" max="100" step="1" value="${state.change.amount}" />
+            <input id="amountInput" class="number-input" type="number" min="1" max="100" step="1" value="${state.change.amount}" />
+          </div>
+        </div>
+        <div class="field">
+          <label>時間</label>
+          <div class="range-row">
+            <input id="durationRange" type="range" min="1" max="24" step="1" value="${state.change.duration}" />
+            <input id="durationInput" class="number-input" type="number" min="1" max="24" step="1" value="${state.change.duration}" />
+          </div>
+        </div>
+        <div class="field compact">
+          <label>場面</label>
+          <select id="scenarioSelect" class="select-input">
+            <option value="temperature" ${state.change.scenario === "temperature" ? "selected" : ""}>気温</option>
+            <option value="followers" ${state.change.scenario === "followers" ? "selected" : ""}>フォロワー</option>
+            <option value="water" ${state.change.scenario === "water" ? "selected" : ""}>水位</option>
+            <option value="tokens" ${state.change.scenario === "tokens" ? "selected" : ""}>tokens/sec</option>
+          </select>
+        </div>
+      </div>
+      <div class="canvas-shell">
+        <h4>change / time</h4>
+        <canvas class="rate-canvas" id="changeCanvas"></canvas>
+      </div>
+      <div class="stat-grid" id="rateStats"></div>
+    </div>
+  `;
+
+      bindRangeNumberPair("amount", 1, 100, value => { state.change.amount = value; updateChangePanel(); });
+      bindRangeNumberPair("duration", 1, 24, value => { state.change.duration = value; updateChangePanel(); });
+      $("#scenarioSelect").addEventListener("change", event => {
+        state.change.scenario = event.target.value;
+        updateChangePanel();
+      });
+
+      const rate = state.change.amount / state.change.duration;
+      const scenario = rateScenarioCopy(state.change.scenario);
+      $("#rateStats").innerHTML = `
+    <article class="stat-card">
+      <h4>変化率</h4>
+      <div class="big-number">${fmt(rate, 2)} ${scenario.unitPerTime}</div>
+      <p>${scenario.label} の変化量 ÷ 時間</p>
+    </article>
+    <article class="stat-card">
+      <h4>読み方</h4>
+      <div class="big-number">${scenario.interpret(rate)}</div>
+      <p>rate は“流れの速さ”を表す</p>
+    </article>
+    <article class="stat-card">
+      <h4>抽象</h4>
+      <div class="big-number">slope の感覚</div>
+      <p>あとで関数や微分につながる入口</p>
+    </article>
+  `;
+      drawChangeRateCanvas();
+      setInsights([
+        `rate = change / time は、変化を“流れ”として見る式。`,
+        `速さは distance / time という特別な rate にすぎない。`,
+        `気温上昇/分、売上成長/年、tokens/sec のように、現代の指標は rate の言葉で書かれる。`
+      ]);
+    }
+
+    function rateScenarioCopy(key) {
+      const map = {
+        temperature: {
+          label: "気温",
+          unitPerTime: "℃/h",
+          interpret: value => `1時間あたり ${fmt(value, 2)}℃ 変化`
+        },
+        followers: {
+          label: "フォロワー",
+          unitPerTime: "人/h",
+          interpret: value => `1時間あたり ${fmt(value, 2)} 人増加`
+        },
+        water: {
+          label: "水位",
+          unitPerTime: "L/h",
+          interpret: value => `1時間あたり ${fmt(value, 2)} L 増減`
+        },
+        tokens: {
+          label: "生成速度",
+          unitPerTime: "tokens/s",
+          interpret: value => `1秒あたり ${fmt(value, 2)} tokens`
+        }
+      };
+      return map[key];
+    }
+
+    function drawChangeCanvasIfNeeded() {
+      if (state.change.mode === "rate") drawChangeRateCanvas();
+    }
+
+    function drawChangeRateCanvas() {
+      const canvas = $("#changeCanvas");
+      if (!canvas) return;
+      const { ctx, width, height } = fitCanvas(canvas);
+      drawAxes(ctx, width, height, state.change.duration, state.change.amount);
+      const plot = getPlotRect(width, height);
+      const start = plotPoint(plot, 0, 0, state.change.duration, state.change.amount);
+      const end = plotPoint(plot, state.change.duration, state.change.amount, state.change.duration, state.change.amount);
+      ctx.strokeStyle = COLORS.good;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(start.x, start.y);
+      ctx.lineTo(end.x, end.y);
+      ctx.stroke();
+      drawPoint(ctx, end.x, end.y, COLORS.accent);
+    }
+
+    /* --------------------------------------------------
+       Geometry lab
+    -------------------------------------------------- */
+
+    function renderGeometryLab(module) {
+      const modeMap = {
+        triangle: "triangle",
+        quadrilateral: "quad",
+        circle: "circle",
+        area: "area",
+        solid: "solid"
+      };
+      state.geometry.mode = modeMap[module.id] || state.geometry.mode;
+
+      DOM.labArea.innerHTML = `
+    <div class="lab-stack">
+      <div class="tab-row" id="geometryTabs">
+        <button class="tab-button ${state.geometry.mode === "triangle" ? "active" : ""}" data-geom="triangle">三角形</button>
+        <button class="tab-button ${state.geometry.mode === "quad" ? "active" : ""}" data-geom="quad">四角形</button>
+        <button class="tab-button ${state.geometry.mode === "circle" ? "active" : ""}" data-geom="circle">円</button>
+        <button class="tab-button ${state.geometry.mode === "area" ? "active" : ""}" data-geom="area">面積</button>
+        <button class="tab-button ${state.geometry.mode === "solid" ? "active" : ""}" data-geom="solid">立体</button>
+      </div>
+      <div class="canvas-shell">
+        <h4>Canvas interaction</h4>
+        <canvas class="geometry-canvas" id="geometryCanvas"></canvas>
+      </div>
+      <div id="geometryControls"></div>
+      <div class="stat-grid" id="geometryStats"></div>
+    </div>
+  `;
+
+      $all("[data-geom]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.geometry.mode = button.dataset.geom;
+          renderGeometryLab({ id: button.dataset.geom === "quad" ? "quadrilateral" : button.dataset.geom });
+        });
+      });
+
+      setupGeometryCanvas();
+      renderGeometryControls();
+      drawGeometry();
+    }
+
+    function setupGeometryCanvas() {
+      const canvas = $("#geometryCanvas");
+      state.geometry.canvas = canvas;
+      canvas.addEventListener("pointerdown", geometryPointerDown);
+      canvas.addEventListener("pointermove", geometryPointerMove);
+      canvas.addEventListener("pointerup", geometryPointerUp);
+      canvas.addEventListener("pointerleave", geometryPointerUp);
+    }
+
+    function renderGeometryControls() {
+      const controls = $("#geometryControls");
+      if (!controls) return;
+      if (state.geometry.mode !== "solid") {
+        controls.innerHTML = `<div class="message-box">ドラッグで形を変えてください。面積や体積は、見た目ではなく“構造”で決まります。</div>`;
+        return;
+      }
+
+      const s = state.geometry.solid;
+      controls.innerHTML = `
+    <div class="lab-stack">
+      <div class="control-row">
+        <div class="field">
+          <label>たて</label>
+          <div class="range-row">
+            <input id="solidWRange" type="range" min="1" max="8" step="0.2" value="${s.w}" />
+            <input id="solidWInput" class="number-input" type="number" min="1" max="8" step="0.2" value="${s.w}" />
+          </div>
+        </div>
+        <div class="field">
+          <label>よこ</label>
+          <div class="range-row">
+            <input id="solidHRange" type="range" min="1" max="8" step="0.2" value="${s.h}" />
+            <input id="solidHInput" class="number-input" type="number" min="1" max="8" step="0.2" value="${s.h}" />
+          </div>
+        </div>
+        <div class="field">
+          <label>奥行き</label>
+          <div class="range-row">
+            <input id="solidDRange" type="range" min="1" max="8" step="0.2" value="${s.d}" />
+            <input id="solidDInput" class="number-input" type="number" min="1" max="8" step="0.2" value="${s.d}" />
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+      bindRangeNumberPair("solidW", 1, 8, value => { state.geometry.solid.w = value; drawGeometry(); }, 0.2);
+      bindRangeNumberPair("solidH", 1, 8, value => { state.geometry.solid.h = value; drawGeometry(); }, 0.2);
+      bindRangeNumberPair("solidD", 1, 8, value => { state.geometry.solid.d = value; drawGeometry(); }, 0.2);
+    }
+
+    function geometryPointerDown(event) {
+      if (state.geometry.mode === "solid") return;
+      const canvas = state.geometry.canvas;
+      if (!canvas) return;
+      const point = canvasEventToPlot(event, canvas);
+      const handles = currentGeometryHandles();
+      const hit = handles.find(handle => distance(handle.x, handle.y, point.x, point.y) < 0.35);
+      if (!hit) return;
+      state.geometry.dragging = hit.id;
+      canvas.setPointerCapture(event.pointerId);
+    }
+
+    function geometryPointerMove(event) {
+      if (!state.geometry.dragging) return;
+      const canvas = state.geometry.canvas;
+      if (!canvas) return;
+      const point = canvasEventToPlot(event, canvas);
+
+      if (state.geometry.mode === "triangle") {
+        state.geometry.triangle[state.geometry.dragging] = {
+          x: clamp(point.x, 0.7, 9.3),
+          y: clamp(point.y, 0.7, 5.5)
+        };
+      }
+
+      if (state.geometry.mode === "quad") {
+        state.geometry.quad[state.geometry.dragging] = {
+          x: clamp(point.x, 0.7, 9.3),
+          y: clamp(point.y, 0.7, 5.5)
+        };
+      }
+
+      if (state.geometry.mode === "circle") {
+        const c = state.geometry.circle;
+        const dx = point.x - c.cx;
+        const dy = point.y - c.cy;
+        c.r = clamp(Math.sqrt(dx * dx + dy * dy), 0.6, 2.8);
+      }
+
+      if (state.geometry.mode === "area") {
+        const anchor = { x: 1.4, y: 1.1 };
+        state.geometry.area.base = clamp(point.x - anchor.x, 1, 7);
+        state.geometry.area.height = clamp(point.y - anchor.y, 1, 4.4);
+      }
+
+      drawGeometry();
+    }
+
+    function geometryPointerUp() {
+      state.geometry.dragging = null;
+    }
+
+    function currentGeometryHandles() {
+      const mode = state.geometry.mode;
+      if (mode === "triangle") {
+        return Object.entries(state.geometry.triangle).map(([id, point]) => ({ id, ...point }));
+      }
+      if (mode === "quad") {
+        return Object.entries(state.geometry.quad).map(([id, point]) => ({ id, ...point }));
+      }
+      if (mode === "circle") {
+        const c = state.geometry.circle;
+        return [{ id: "radius", x: c.cx + c.r, y: c.cy }];
+      }
+      if (mode === "area") {
+        const a = state.geometry.area;
+        return [{ id: "corner", x: 1.4 + a.base, y: 1.1 + a.height }];
+      }
+      return [];
+    }
+
+    function drawGeometry() {
+      const canvas = $("#geometryCanvas");
+      if (!canvas) return;
+      const { ctx, width, height } = fitCanvas(canvas);
+      const plot = getGeometryPlot(width, height);
+
+      ctx.clearRect(0, 0, width, height);
+      drawGeometryGrid(ctx, plot);
+
+      if (state.geometry.mode === "triangle") {
+        drawTriangleMode(ctx, plot);
+      } else if (state.geometry.mode === "quad") {
+        drawQuadrilateralMode(ctx, plot);
+      } else if (state.geometry.mode === "circle") {
+        drawCircleMode(ctx, plot);
+      } else if (state.geometry.mode === "area") {
+        drawAreaMode(ctx, plot);
+      } else {
+        drawSolidMode(ctx, plot);
+      }
+    }
+
+    function drawTriangleMode(ctx, plot) {
+      const { A, B, C } = state.geometry.triangle;
+      const pA = gPoint(plot, A);
+      const pB = gPoint(plot, B);
+      const pC = gPoint(plot, C);
+
+      ctx.fillStyle = "rgba(230,92,0,0.18)";
+      ctx.strokeStyle = COLORS.accent;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(pA.x, pA.y);
+      ctx.lineTo(pB.x, pB.y);
+      ctx.lineTo(pC.x, pC.y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const foot = projectionPoint(C, A, B);
+      const pFoot = gPoint(plot, foot);
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = "rgba(255,255,255,0.35)";
+      ctx.beginPath();
+      ctx.moveTo(pC.x, pC.y);
+      ctx.lineTo(pFoot.x, pFoot.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      drawHandle(ctx, plot, A, "A");
+      drawHandle(ctx, plot, B, "B");
+      drawHandle(ctx, plot, C, "C");
+
+      const base = segmentLength(A, B);
+      const height = distancePointToLine(C, A, B);
+      const area = Math.abs(polygonArea([A, B, C]));
+      updateGeometryStats([
+        { title: "底辺", value: fmt(base, 2), text: "選んだ辺 AB の長さ" },
+        { title: "高さ", value: fmt(height, 2), text: "C から AB に下ろした垂線" },
+        { title: "面積", value: fmt(area, 2), text: "1/2 × 底辺 × 高さ" }
+      ]);
+      setInsights([
+        `三角形の面積は、斜めの辺ではなく底辺と高さで決まる。`,
+        `形が傾いても、底辺と高さが同じなら面積は同じ。`,
+        `建築のトラスや3Dグラフィックスが三角形を使うのは、最小で安定した構造だから。`
+      ]);
+    }
+
+    function drawQuadrilateralMode(ctx, plot) {
+      const points = ["A", "B", "C", "D"].map(key => state.geometry.quad[key]);
+      const p = points.map(point => gPoint(plot, point));
+
+      ctx.fillStyle = "rgba(182,153,255,0.15)";
+      ctx.strokeStyle = COLORS.accent2;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(p[0].x, p[0].y);
+      p.slice(1).forEach(point => ctx.lineTo(point.x, point.y));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = "rgba(255,255,255,0.24)";
+      ctx.beginPath();
+      ctx.moveTo(p[0].x, p[0].y);
+      ctx.lineTo(p[2].x, p[2].y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ["A", "B", "C", "D"].forEach((key, index) => drawHandle(ctx, plot, state.geometry.quad[key], key));
+
+      const area = Math.abs(polygonArea(points));
+      const diag = segmentLength(points[0], points[2]);
+      updateGeometryStats([
+        { title: "面積", value: fmt(area, 2), text: "四角形は三角形2つに分けて考えられる" },
+        { title: "対角線 AC", value: fmt(diag, 2), text: "内部構造を見る一本の線" },
+        { title: "視点", value: "分割", text: "複雑な形は単純な形に分ける" }
+      ]);
+      setInsights([
+        `四角形は、そのまま見るより対角線で三角形に分けると理解しやすい。`,
+        `面積は見た目の“傾き”より、頂点の位置関係で決まる。`,
+        `UIや地図、写真は四角形が基本。空間を区切る実用形として強い。`
+      ]);
+    }
+
+    function drawCircleMode(ctx, plot) {
+      const c = state.geometry.circle;
+      const center = gPoint(plot, { x: c.cx, y: c.cy });
+      const edge = gPoint(plot, { x: c.cx + c.r, y: c.cy });
+      const pxRadius = edge.x - center.x;
+
+      ctx.fillStyle = "rgba(108,224,183,0.12)";
+      ctx.strokeStyle = COLORS.good;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.arc(center.x, center.y, pxRadius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(center.x, center.y);
+      ctx.lineTo(edge.x, edge.y);
+      ctx.stroke();
+
+      drawHandle(ctx, plot, { x: c.cx + c.r, y: c.cy }, "r");
+      const diameter = c.r * 2;
+      const circumference = 2 * Math.PI * c.r;
+      const area = Math.PI * c.r * c.r;
+      updateGeometryStats([
+        { title: "半径", value: fmt(c.r, 2), text: "中心から円周まで" },
+        { title: "円周", value: fmt(circumference, 2), text: "2πr" },
+        { title: "面積", value: fmt(area, 2), text: "πr²" }
+      ]);
+      setInsights([
+        `半径が2倍になると、円周は2倍だが面積は4倍になる。`,
+        `円は中心からの距離が一定という“対称性”の形。`,
+        `車輪、レーダー、到達範囲など、回転と等距離の世界に円が現れる。`
+      ]);
+    }
+
+    function drawAreaMode(ctx, plot) {
+      const anchor = { x: 1.4, y: 1.1 };
+      const a = state.geometry.area;
+      const rectPoints = [
+        anchor,
+        { x: anchor.x + a.base, y: anchor.y },
+        { x: anchor.x + a.base, y: anchor.y + a.height },
+        { x: anchor.x, y: anchor.y + a.height }
+      ];
+      const pts = rectPoints.map(point => gPoint(plot, point));
+
+      ctx.fillStyle = "rgba(255,255,255,0.04)";
+      ctx.strokeStyle = "rgba(255,255,255,0.28)";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      pts.slice(1).forEach(point => ctx.lineTo(point.x, point.y));
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(230,92,0,0.18)";
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      ctx.lineTo(pts[1].x, pts[1].y);
+      ctx.lineTo(pts[2].x, pts[2].y);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = COLORS.accent;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      ctx.lineTo(pts[2].x, pts[2].y);
+      ctx.stroke();
+
+      drawHandle(ctx, plot, { x: anchor.x + a.base, y: anchor.y + a.height }, "drag");
+      const rectArea = a.base * a.height;
+      const triangleArea = rectArea / 2;
+      updateGeometryStats([
+        { title: "長方形", value: fmt(rectArea, 2), text: "底辺 × 高さ" },
+        { title: "三角形", value: fmt(triangleArea, 2), text: "長方形のちょうど半分" },
+        { title: "気づき", value: "1/2", text: "なぜ公式に 1/2 がつくかが見える" }
+      ]);
+      setInsights([
+        `三角形の面積公式の 1/2 は、同じ底辺・高さの長方形の半分だから。`,
+        `面積は“何枚の1×1正方形で覆えるか”として考えると理解しやすい。`,
+        `土地・画面・パネルなど、平面資源をどう使うかは面積で決まる。`
+      ]);
+    }
+
+    function drawSolidMode(ctx, plot) {
+      const { w, h, d } = state.geometry.solid;
+      const scale = 28;
+      const origin = { x: plot.left + 110, y: plot.bottom - 50 };
+      const dx = d * scale * 0.65;
+      const dy = d * scale * 0.35;
+      const frontW = w * scale;
+      const frontH = h * scale;
+
+      ctx.strokeStyle = COLORS.warn;
+      ctx.fillStyle = "rgba(255,210,121,0.10)";
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.rect(origin.x, origin.y - frontH, frontW, frontH);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(origin.x, origin.y - frontH);
+      ctx.lineTo(origin.x + dx, origin.y - frontH - dy);
+      ctx.lineTo(origin.x + frontW + dx, origin.y - frontH - dy);
+      ctx.lineTo(origin.x + frontW, origin.y - frontH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(origin.x + frontW, origin.y);
+      ctx.lineTo(origin.x + frontW + dx, origin.y - dy);
+      ctx.lineTo(origin.x + frontW + dx, origin.y - frontH - dy);
+      ctx.lineTo(origin.x + frontW, origin.y - frontH);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const volume = w * h * d;
+      const surface = 2 * (w * h + h * d + w * d);
+      updateGeometryStats([
+        { title: "体積", value: fmt(volume, 2), text: "たて × よこ × 奥行き" },
+        { title: "表面積", value: fmt(surface, 2), text: "外側を覆う量" },
+        { title: "世界の見方", value: "中身 / 表面", text: "収納量と材料コストは別" }
+      ]);
+      setInsights([
+        `同じ体積でも、形が変わると表面積は変わる。`,
+        `立体では“中にどれだけ入るか”と“外側をどれだけ覆うか”を分けて考える。`,
+        `梱包、冷却、建築、物流では体積と表面積の両方が重要。`
+      ]);
+    }
+
+    function updateGeometryStats(items) {
+      const container = $("#geometryStats");
+      if (!container) return;
+      container.innerHTML = items.map(item => `
+    <article class="stat-card">
+      <h4>${item.title}</h4>
+      <div class="big-number">${item.value}</div>
+      <p>${item.text}</p>
+    </article>
+  `).join("");
+    }
+
+    /* --------------------------------------------------
+       Data lab
+    -------------------------------------------------- */
+
+    function renderDataLab(module) {
+      const preferred = module.id === "counting" ? "counting" : module.id === "graph" ? "graph" : "average";
+      state.data.mode = preferred;
+
+      DOM.labArea.innerHTML = `
+    <div class="lab-stack">
+      <div class="tab-row" id="dataTabs">
+        <button class="tab-button ${state.data.mode === "average" ? "active" : ""}" data-data-mode="average">平均</button>
+        <button class="tab-button ${state.data.mode === "graph" ? "active" : ""}" data-data-mode="graph">グラフ</button>
+        <button class="tab-button ${state.data.mode === "counting" ? "active" : ""}" data-data-mode="counting">場合の数</button>
+      </div>
+      <div id="dataPanel"></div>
+    </div>
+  `;
+
+      $all("[data-data-mode]").forEach(button => {
+        button.addEventListener("click", () => {
+          state.data.mode = button.dataset.dataMode;
+          renderDataLab({ id: state.data.mode });
+        });
+      });
+
+      updateDataPanel();
+    }
+
+    function updateDataPanel() {
+      const panel = $("#dataPanel");
+      if (state.data.mode === "counting") {
+        const c = state.data.cases;
+        panel.innerHTML = `
+      <div class="lab-stack">
+        <div class="control-row">
+          <div class="field">
+            <label>シャツ</label>
+            <div class="range-row">
+              <input id="shirtsRange" type="range" min="1" max="6" step="1" value="${c.shirts}" />
+              <input id="shirtsInput" class="number-input" type="number" min="1" max="6" step="1" value="${c.shirts}" />
+            </div>
+          </div>
+          <div class="field">
+            <label>パンツ</label>
+            <div class="range-row">
+              <input id="pantsRange" type="range" min="1" max="6" step="1" value="${c.pants}" />
+              <input id="pantsInput" class="number-input" type="number" min="1" max="6" step="1" value="${c.pants}" />
+            </div>
+          </div>
+          <div class="field">
+            <label>靴</label>
+            <div class="range-row">
+              <input id="shoesRange" type="range" min="1" max="6" step="1" value="${c.shoes}" />
+              <input id="shoesInput" class="number-input" type="number" min="1" max="6" step="1" value="${c.shoes}" />
+            </div>
+          </div>
+        </div>
+        <div class="formula-strip" id="countFormula"></div>
+        <div class="canvas-shell">
+          <h4>組み合わせツリー</h4>
+          <canvas class="count-canvas" id="countCanvas"></canvas>
+        </div>
+        <div class="count-preview" id="countPreview"></div>
+      </div>
+    `;
+
+        bindRangeNumberPair("shirts", 1, 6, value => { state.data.cases.shirts = value; updateDataPanel(); });
+        bindRangeNumberPair("pants", 1, 6, value => { state.data.cases.pants = value; updateDataPanel(); });
+        bindRangeNumberPair("shoes", 1, 6, value => { state.data.cases.shoes = value; updateDataPanel(); });
+
+        const total = c.shirts * c.pants * c.shoes;
+        $("#countFormula").textContent = `${c.shirts} × ${c.pants} × ${c.shoes} = ${total} 通り`;
+        drawCountingCanvas();
+
+        const previews = [];
+        for (let i = 1; i <= c.shirts; i += 1) {
+          for (let j = 1; j <= c.pants; j += 1) {
+            for (let k = 1; k <= c.shoes; k += 1) {
+              previews.push(`S${i}-P${j}-H${k}`);
+              if (previews.length >= 12) break;
+            }
+            if (previews.length >= 12) break;
+          }
+          if (previews.length >= 12) break;
+        }
+        $("#countPreview").innerHTML = previews.map(text => `<div class="preview-chip">${text}</div>`).join("");
+
+        setInsights([
+          `独立した選択が順番にあるとき、全通りは掛け算で数えられることが多い。`,
+          `場合の数は“あり得る世界のサイズ”を測っている。`,
+          `商品バリエーション、パスワード強度、実験設計は全部この考え方につながる。`
+        ]);
+        return;
+      }
+
+      panel.innerHTML = `
+    <div class="lab-stack">
+      <div class="field">
+        <label for="dataValues">数値を入力（カンマ・スペース・改行区切り）</label>
+        <textarea id="dataValues" class="textarea-input">${state.data.valuesText}</textarea>
+      </div>
+      <div class="stat-grid" id="dataStats"></div>
+      <div class="canvas-grid">
+        <div class="canvas-shell">
+          <h4>棒グラフ</h4>
+          <canvas class="chart-canvas" id="barCanvas"></canvas>
+        </div>
+        <div class="canvas-shell">
+          <h4>円グラフ</h4>
+          <canvas class="chart-canvas" id="pieCanvas"></canvas>
+        </div>
+      </div>
+    </div>
+  `;
+
+      $("#dataValues").addEventListener("input", event => {
+        state.data.valuesText = event.target.value;
+        updateDataPanel();
+      });
+
+      const values = parseNumberList(state.data.valuesText);
+      const sum = values.reduce((acc, value) => acc + value, 0);
+      const avg = values.length ? sum / values.length : 0;
+      const sorted = [...values].sort((a, b) => a - b);
+      const median = values.length
+        ? (values.length % 2 === 1
+          ? sorted[(values.length - 1) / 2]
+          : (sorted[values.length / 2 - 1] + sorted[values.length / 2]) / 2)
+        : 0;
+
+      $("#dataStats").innerHTML = `
+    <article class="stat-card">
+      <h4>個数</h4>
+      <div class="big-number">${values.length}</div>
+      <p>データ点の数</p>
+    </article>
+    <article class="stat-card">
+      <h4>平均</h4>
+      <div class="big-number">${fmt(avg, 2)}</div>
+      <p>合計 ÷ 個数</p>
+    </article>
+    <article class="stat-card">
+      <h4>中央値</h4>
+      <div class="big-number">${fmt(median, 2)}</div>
+      <p>並べたときの真ん中</p>
+    </article>
+  `;
+
+      drawBarChart(values, avg);
+      drawPieChart(values);
+
+      setInsights([
+        `平均は便利だが、ばらつきや偏りを隠すこともある。`,
+        `棒グラフは比較、円グラフは全体に対する比率を見るのに向く。`,
+        `AIの学習曲線、経済統計、センサー値など、データを読むには数と可視化の両方が必要。`
+      ]);
+    }
+
+    function parseNumberList(text) {
+      return text
+        .split(/[\s,、]+/)
+        .map(token => Number(token))
+        .filter(value => Number.isFinite(value) && value >= 0);
+    }
+
+    function drawDataCanvasesIfNeeded() {
+      if (state.data.mode === "counting") {
+        drawCountingCanvas();
+        return;
+      }
+      const values = parseNumberList(state.data.valuesText);
+      const avg = values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0;
+      drawBarChart(values, avg);
+      drawPieChart(values);
+    }
+
+    function drawBarChart(values, avg) {
+      const canvas = $("#barCanvas");
+      if (!canvas) return;
+      const { ctx, width, height } = fitCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+
+      const plot = getPlotRect(width, height);
+      const max = Math.max(...values, avg, 1);
+      drawSimpleAxes(ctx, plot);
+
+      const barWidth = values.length ? plot.w / values.length * 0.7 : 0;
+      values.forEach((value, index) => {
+        const x = plot.left + (plot.w / values.length) * index + (plot.w / values.length - barWidth) / 2;
+        const y = plot.bottom - (value / max) * plot.h;
+        ctx.fillStyle = "rgba(230,92,0,0.75)";
+        ctx.fillRect(x, y, barWidth, plot.bottom - y);
+        ctx.fillStyle = COLORS.muted;
+        ctx.font = "12px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(String(index + 1), x + barWidth / 2, plot.bottom + 18);
+      });
+
+      if (values.length) {
+        const y = plot.bottom - (avg / max) * plot.h;
+        ctx.strokeStyle = COLORS.warn;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(plot.left, y);
+        ctx.lineTo(plot.right, y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = COLORS.warn;
+        ctx.textAlign = "left";
+        ctx.fillText(`平均 ${fmt(avg, 2)}`, plot.left + 8, y - 8);
+      }
+    }
+
+    function drawPieChart(values) {
+      const canvas = $("#pieCanvas");
+      if (!canvas) return;
+      const { ctx, width, height } = fitCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+      const total = values.reduce((a, b) => a + b, 0);
+      const center = { x: width / 2, y: height / 2 };
+      const radius = Math.min(width, height) * 0.28;
+
+      if (!values.length || total <= 0) {
+        ctx.fillStyle = COLORS.muted;
+        ctx.textAlign = "center";
+        ctx.font = "14px sans-serif";
+        ctx.fillText("0以上の値を入力すると円グラフが出ます", center.x, center.y);
+        return;
+      }
+
+      const palette = [
+        "rgba(230,92,0,0.85)",
+        "rgba(182,153,255,0.85)",
+        "rgba(108,224,183,0.85)",
+        "rgba(255,210,121,0.85)",
+        "rgba(255,140,140,0.85)",
+        "rgba(255,255,255,0.7)"
+      ];
+
+      let start = -Math.PI / 2;
+      values.forEach((value, index) => {
+        const angle = (value / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(center.x, center.y);
+        ctx.fillStyle = palette[index % palette.length];
+        ctx.arc(center.x, center.y, radius, start, start + angle);
+        ctx.closePath();
+        ctx.fill();
+
+        const mid = start + angle / 2;
+        const labelX = center.x + Math.cos(mid) * (radius + 24);
+        const labelY = center.y + Math.sin(mid) * (radius + 24);
+        ctx.fillStyle = COLORS.text;
+        ctx.font = "12px sans-serif";
+        ctx.textAlign = labelX >= center.x ? "left" : "right";
+        ctx.fillText(`${index + 1}: ${fmt(value / total * 100, 1)}%`, labelX, labelY);
+        start += angle;
+      });
+    }
+
+    function drawCountingCanvas() {
+      const canvas = $("#countCanvas");
+      if (!canvas) return;
+      const { ctx, width, height } = fitCanvas(canvas);
+      ctx.clearRect(0, 0, width, height);
+
+      const { shirts, pants, shoes } = state.data.cases;
+      const x1 = width * 0.18;
+      const x2 = width * 0.48;
+      const x3 = width * 0.78;
+      const rootY = height / 2;
+      const shirtYs = spreadPoints(shirts, height * 0.2, height * 0.8);
+      const pantGroups = shirtYs.map(y => spreadPoints(pants, y - 36, y + 36));
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.fillStyle = COLORS.accent;
+      ctx.lineWidth = 1.5;
+
+      drawNode(ctx, 40, rootY, "start");
+      shirtYs.forEach((y, i) => {
+        ctx.beginPath();
+        ctx.moveTo(52, rootY);
+        ctx.lineTo(x1 - 12, y);
+        ctx.stroke();
+        drawNode(ctx, x1, y, `S${i + 1}`);
+        pantGroups[i].forEach((py, j) => {
+          ctx.beginPath();
+          ctx.moveTo(x1 + 12, y);
+          ctx.lineTo(x2 - 12, py);
+          ctx.stroke();
+          drawNode(ctx, x2, py, `P${j + 1}`);
+          const shoeYs = spreadPoints(shoes, py - 18, py + 18);
+          shoeYs.forEach((sy, k) => {
+            ctx.beginPath();
+            ctx.moveTo(x2 + 12, py);
+            ctx.lineTo(x3 - 12, sy);
+            ctx.stroke();
+            drawNode(ctx, x3, sy, `H${k + 1}`);
+          });
+        });
+      });
+    }
+
+    function drawNode(ctx, x, y, label) {
+      ctx.fillStyle = "rgba(17,23,34,0.98)";
+      ctx.strokeStyle = "rgba(230,92,0,0.5)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(x - 18, y - 12, 36, 24, 10);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = COLORS.text;
+      ctx.font = "11px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(label, x, y + 4);
+    }
+
+    function spreadPoints(count, min, max) {
+      if (count === 1) return [(min + max) / 2];
+      return Array.from({ length: count }, (_, i) => min + (i / (count - 1)) * (max - min));
+    }
+
+    /* --------------------------------------------------
+       Canvas helpers and geometry math
+    -------------------------------------------------- */
+
+    if (typeof CanvasRenderingContext2D !== "undefined" && !CanvasRenderingContext2D.prototype.roundRect) {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, width, height, radii) {
+        const r = typeof radii === "number" ? [radii, radii, radii, radii] : radii;
+        this.moveTo(x + r[0], y);
+        this.lineTo(x + width - r[1], y);
+        this.quadraticCurveTo(x + width, y, x + width, y + r[1]);
+        this.lineTo(x + width, y + height - r[2]);
+        this.quadraticCurveTo(x + width, y + height, x + width - r[2], y + height);
+        this.lineTo(x + r[3], y + height);
+        this.quadraticCurveTo(x, y + height, x, y + height - r[3]);
+        this.lineTo(x, y + r[0]);
+        this.quadraticCurveTo(x, y, x + r[0], y);
+        return this;
+      };
+    }
+
+    function fitCanvas(canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.round(rect.width * ratio));
+      canvas.height = Math.max(1, Math.round(rect.height * ratio));
+      const ctx = canvas.getContext("2d");
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      return { ctx, width: rect.width, height: rect.height };
+    }
+
+    function getPlotRect(width, height) {
+      return {
+        left: 48,
+        top: 18,
+        right: width - 18,
+        bottom: height - 32,
+        w: width - 66,
+        h: height - 50
+      };
+    }
+
+    function getGeometryPlot(width, height) {
+      return {
+        left: 46,
+        top: 18,
+        right: width - 24,
+        bottom: height - 34,
+        w: width - 70,
+        h: height - 52
+      };
+    }
+
+    function drawSimpleAxes(ctx, plot) {
+      ctx.strokeStyle = COLORS.grid;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(plot.left, plot.top);
+      ctx.lineTo(plot.left, plot.bottom);
+      ctx.lineTo(plot.right, plot.bottom);
+      ctx.stroke();
+    }
+
+    function drawAxes(ctx, width, height, maxX, maxY) {
+      const plot = getPlotRect(width, height);
+      drawSimpleAxes(ctx, plot);
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "center";
+
+      for (let i = 1; i <= 4; i += 1) {
+        const x = plot.left + (i / 4) * plot.w;
+        const y = plot.bottom - (i / 4) * plot.h;
+        ctx.beginPath();
+        ctx.moveTo(x, plot.top);
+        ctx.lineTo(x, plot.bottom);
+        ctx.moveTo(plot.left, y);
+        ctx.lineTo(plot.right, y);
+        ctx.stroke();
+        ctx.fillText(fmt((i / 4) * maxX, 1), x, plot.bottom + 18);
+        ctx.fillText(fmt((i / 4) * maxY, 1), plot.left - 24, y + 4);
+      }
+    }
+
+    function plotPoint(plot, x, y, maxX, maxY) {
+      return {
+        x: plot.left + (x / maxX) * plot.w,
+        y: plot.bottom - (y / maxY) * plot.h
+      };
+    }
+
+    function drawPoint(ctx, x, y, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    function drawGeometryGrid(ctx, plot) {
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 10; i += 1) {
+        const x = plot.left + (i / 10) * plot.w;
+        ctx.beginPath();
+        ctx.moveTo(x, plot.top);
+        ctx.lineTo(x, plot.bottom);
+        ctx.stroke();
+      }
+      for (let i = 0; i <= 6; i += 1) {
+        const y = plot.bottom - (i / 6) * plot.h;
+        ctx.beginPath();
+        ctx.moveTo(plot.left, y);
+        ctx.lineTo(plot.right, y);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = "rgba(255,255,255,0.18)";
+      ctx.beginPath();
+      ctx.moveTo(plot.left, plot.bottom);
+      ctx.lineTo(plot.right, plot.bottom);
+      ctx.moveTo(plot.left, plot.top);
+      ctx.lineTo(plot.left, plot.bottom);
+      ctx.stroke();
+    }
+
+    function gPoint(plot, point) {
+      return {
+        x: plot.left + (point.x / 10) * plot.w,
+        y: plot.bottom - (point.y / 6) * plot.h
+      };
+    }
+
+    function canvasEventToPlot(event, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const plot = getGeometryPlot(rect.width, rect.height);
+      const px = event.clientX - rect.left;
+      const py = event.clientY - rect.top;
+      return {
+        x: ((px - plot.left) / plot.w) * 10,
+        y: ((plot.bottom - py) / plot.h) * 6
+      };
+    }
+
+    function drawHandle(ctx, plot, point, label) {
+      const p = gPoint(plot, point);
+      ctx.fillStyle = COLORS.text;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(4,9,17,0.7)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = COLORS.muted;
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(label, p.x + 10, p.y - 10);
+    }
+
+    function distance(x1, y1, x2, y2) {
+      return Math.hypot(x2 - x1, y2 - y1);
+    }
+
+    function segmentLength(a, b) {
+      return distance(a.x, a.y, b.x, b.y);
+    }
+
+    function distancePointToLine(p, a, b) {
+      const A = b.y - a.y;
+      const B = a.x - b.x;
+      const C = b.x * a.y - a.x * b.y;
+      const denom = Math.hypot(A, B);
+      if (denom < 1e-9) return 0;
+      return Math.abs(A * p.x + B * p.y + C) / denom;
+    }
+
+    function projectionPoint(p, a, b) {
+      const abx = b.x - a.x;
+      const aby = b.y - a.y;
+      const denom = abx * abx + aby * aby;
+      if (denom < 1e-9) return { x: a.x, y: a.y };
+      const t = ((p.x - a.x) * abx + (p.y - a.y) * aby) / denom;
+      return {
+        x: a.x + t * abx,
+        y: a.y + t * aby
+      };
+    }
+
+    function polygonArea(points) {
+      let sum = 0;
+      for (let i = 0; i < points.length; i += 1) {
+        const current = points[i];
+        const next = points[(i + 1) % points.length];
+        sum += current.x * next.y - next.x * current.y;
+      }
+      return Math.abs(sum) / 2;
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+
+  </script>
+</body>
+
+</html>
